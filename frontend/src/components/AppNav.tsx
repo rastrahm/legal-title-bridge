@@ -16,6 +16,7 @@ export interface AppNavProps {
 export function AppNav({ dict, locale, onLocaleChange }: AppNavProps) {
   const links = [
     { href: "/", label: dict.navHome },
+    { href: "/tour/1", label: dict.navTour },
     { href: "/activos", label: dict.navExplorer },
     { href: "/comprador", label: dict.navBuyer },
     { href: "/cartera", label: dict.navWallet },

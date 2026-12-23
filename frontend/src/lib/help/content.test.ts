@@ -11,6 +11,7 @@ const SCREENS: HelpScreenId[] = [
   "operador",
   "verificador",
   "puente",
+  "tour",
 ];
 
 describe("getScreenHelp", () => {

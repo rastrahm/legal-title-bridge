@@ -31,6 +31,14 @@ export default function Home() {
           {dict.brand}
         </h1>
         <p className="max-w-2xl text-lg leading-8 text-slate-300">{dict.homeLead}</p>
+        <p className="text-sm text-amber-200/90">{dict.labNotice}</p>
+        <Link
+          className="inline-flex rounded-full bg-cyan-300 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-200"
+          href="/tour/1"
+          data-testid="home-start-tour"
+        >
+          {dict.homeStartTour}
+        </Link>
         <ContextualHelp screen="home" />
       </section>
 
@@ -53,6 +61,9 @@ export default function Home() {
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
           <dt className="text-sm text-slate-400">Vistas</dt>
           <dd className="mt-2 flex flex-wrap gap-2 text-sm">
+            <Link className="text-cyan-300 hover:underline" href="/tour/1">
+              {dict.navTour}
+            </Link>
             <Link className="text-cyan-300 hover:underline" href="/comprador">
               {dict.navBuyer}
             </Link>

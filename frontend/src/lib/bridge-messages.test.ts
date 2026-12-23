@@ -1,0 +1,76 @@
+import { describe, expect, it } from "vitest";
+
+import { createDemoState } from "@/lib/demo/store";
+
+import { buildNetworkRows, shortenMessageId } from "./bridge-messages";
+
+describe("buildNetworkRows", () => {
+  const demo = createDemoState();
+
+  it("uses demo messages in E2E so msg-signed / msg-delivered stay visible", () => {
+    const rows = buildNetworkRows({
+      e2eLab: true,
+      demoMessages: demo.messages,
+      relayerMessages: [
+        { messageId: "relayer-should-not-win", status: "seen" },
+      ],
+    });
+    expect(rows.every((r) => r.source === "demo")).toBe(true);
+    expect(rows.some((r) => r.status === "signed")).toBe(true);
+    expect(rows.some((r) => r.status === "delivered")).toBe(true);
+  });
+
+  it("prefers relayer rows when the informed list is non-empty", () => {
+    const rows = buildNetworkRows({
+      e2eLab: false,
+      demoMessages: demo.messages,
+      relayerMessages: [
+        {
+          messageId: "0xabc",
+          status: "failed",
+          direction: "sol_to_eth",
+          msgType: "ISSUE",
+          quorum: "1/3",
+          txHash: "0xdef",
+        },
+      ],
+    });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.source).toBe("relayer");
+    expect(rows[0]?.rejected).toBe(true);
+    expect(rows[0]?.direction).toBe("sol_to_eth");
+  });
+
+  it("falls back to historical evidence when the relayer list is empty", () => {
+    const rows = buildNetworkRows({
+      e2eLab: false,
+      demoMessages: demo.messages,
+      relayerMessages: [],
+    });
+    expect(rows[0]?.source).toBe("evidence");
+    expect(rows.some((r) => r.rejected)).toBe(true);
+  });
+
+  it("fills relayer defaults and treats null messages as evidence", () => {
+    const sparse = buildNetworkRows({
+      e2eLab: false,
+      demoMessages: demo.messages,
+      relayerMessages: [{}],
+    });
+    expect(sparse[0]?.messageId).toBe("relayer:0");
+    expect(sparse[0]?.direction).toBe("eth_to_sol");
+    expect(sparse[0]?.status).toBe("seen");
+
+    const fallback = buildNetworkRows({
+      e2eLab: false,
+      demoMessages: demo.messages,
+      relayerMessages: null,
+    });
+    expect(fallback[0]?.source).toBe("evidence");
+  });
+
+  it("shortens long ids for the table", () => {
+    expect(shortenMessageId("short")).toBe("short");
+    expect(shortenMessageId("0xaaaaaaaaaaaaaaaaaaaaaaaa")).toContain("…");
+  });
+});

@@ -1,12 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { ContextualHelp } from "@/components/ContextualHelp";
+import { NetworkPanel } from "@/components/NetworkPanel";
 import { useApp } from "@/components/Providers";
+import { buildNetworkRows } from "@/lib/bridge-messages";
 import { checkI2 } from "@/lib/bridge-status";
-import { fetchRelayerStatus, type RelayerStatus } from "@/lib/relayer-client";
+import {
+  fetchRelayerMessages,
+  fetchRelayerStatus,
+  type RelayerMessage,
+  type RelayerStatus,
+} from "@/lib/relayer-client";
+import { resolveRelayerBaseUrl } from "@/lib/relayer-url";
 import { t } from "@/lib/i18n";
+import { isE2eLab } from "@/lib/wallets/env";
 
 export interface PuenteClientProps {
   e2eFakeRelayer?: boolean;
@@ -34,17 +43,33 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
       : null,
   );
   const [relayerError, setRelayerError] = useState<string | null>(null);
+  const [relayerMessages, setRelayerMessages] = useState<RelayerMessage[] | null>(
+    null,
+  );
 
   useEffect(() => {
     if (e2eFakeRelayer) return;
-    const base = process.env.NEXT_PUBLIC_RELAYER_URL;
+    const base = resolveRelayerBaseUrl();
     if (!base) return;
     void fetchRelayerStatus({ baseUrl: base })
       .then(setRelayer)
       .catch((e: unknown) =>
         setRelayerError(e instanceof Error ? e.message : String(e)),
       );
+    void fetchRelayerMessages({ baseUrl: base })
+      .then(setRelayerMessages)
+      .catch(() => setRelayerMessages([]));
   }, [e2eFakeRelayer]);
+
+  const rows = useMemo(
+    () =>
+      buildNetworkRows({
+        e2eLab: isE2eLab(),
+        demoMessages: demo.messages,
+        relayerMessages,
+      }),
+    [demo.messages, relayerMessages],
+  );
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
@@ -94,6 +119,8 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
           ))}
         </ul>
       </section>
+
+      <NetworkPanel rows={rows} />
     </main>
   );
 }

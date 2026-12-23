@@ -12,7 +12,8 @@ export type HelpScreenId =
   | "comprador"
   | "operador"
   | "verificador"
-  | "puente";
+  | "puente"
+  | "tour";
 
 export interface HelpItem {
   /** Control or section name */
@@ -230,6 +231,32 @@ const es: Record<HelpScreenId, ScreenHelp> = {
         title: "Relayer no disponible",
         body: "Si falla el status, reintentá luego. La cadena sigue siendo la fuente de verdad.",
       },
+      {
+        title: "Network",
+        body: "Tabla tipo inspector: tipo, dirección, estado, quórum y hash. El relayer informa; la cadena manda. Replay en rojo.",
+      },
+    ],
+  },
+  tour: {
+    summary:
+      "Recorrido de visitante en 8 pasos. La explicación queda fija; no hace falta billetera.",
+    items: [
+      {
+        title: "Explicación fija",
+        body: "Cada paso muestra qué ocurre, qué tiene que verse y el hash. El texto no se cierra.",
+      },
+      {
+        title: "I2",
+        body: "En Sepolia+Devnet se lee de las dos cadenas. Si no cuadran, el paso 5 queda en rojo.",
+      },
+      {
+        title: "Network",
+        body: "Historial de mensajes del puente. Evidencia histórica si el relayer aún no lista entregas.",
+      },
+      {
+        title: "Laboratorio",
+        body: "El paso 8 abre operador, verificador, cartera y puente para quien tenga wallets.",
+      },
     ],
   },
 };
@@ -435,6 +462,32 @@ const en: Record<HelpScreenId, ScreenHelp> = {
       {
         title: "Relayer unavailable",
         body: "If status fails, retry later. The chain remains the source of truth.",
+      },
+      {
+        title: "Network",
+        body: "Inspector-like table: type, direction, status, quorum, and hash. Relayer informs; chain is truth. Replay in red.",
+      },
+    ],
+  },
+  tour: {
+    summary:
+      "Eight-step visitor walkthrough. The explanation stays pinned; no wallet required.",
+    items: [
+      {
+        title: "Pinned explanation",
+        body: "Each step shows what is happening, what you should see, and the hash. The copy does not collapse.",
+      },
+      {
+        title: "I2",
+        body: "On Sepolia+Devnet both chains are read. If supplies diverge, step 5 stays red.",
+      },
+      {
+        title: "Network",
+        body: "Bridge message history. Historical evidence is used if the relayer is not listing deliveries yet.",
+      },
+      {
+        title: "Lab",
+        body: "Step 8 opens operator, verifier, wallet, and bridge for visitors who have wallets.",
       },
     ],
   },
