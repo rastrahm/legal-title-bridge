@@ -97,7 +97,9 @@ frontend/playwright/.cache/
 *.key
 !*.key.example
 keystore/
-wallets/
+# Ignore wallet key material. A bare `wallets/` also matches TypeScript helpers.
+/wallets/
+frontend/e2e/wallets/
 secrets/
 **/id.json
 **/keypair.json
