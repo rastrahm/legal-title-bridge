@@ -78,7 +78,7 @@ export default function ActivosIndexPage() {
       ) : null}
       {rpcErr ? (
         <p className="mt-4 text-sm text-amber-300" role="status">
-          RPC explorador: {rpcErr}. Se muestran al menos los demo locales.
+          {dict.rpcExplorerFailed}
         </p>
       ) : null}
       <ul className="mt-8 space-y-3" data-testid="activos-list">

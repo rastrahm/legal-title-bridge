@@ -100,7 +100,8 @@ export function createDemoState(now = 1_700_000_000): DemoState {
       [DEMO_ASSET_ID]: {
         assetId: DEMO_ASSET_ID,
         name: "Lote Rioja 2019",
-        description: "https://example.com/rioja",
+        description:
+          "Lote de laboratorio Rioja 2019. No es un activo legal real.",
         holders: [
           {
             address: "0x1111111111111111111111111111111111111111",
@@ -114,7 +115,7 @@ export function createDemoState(now = 1_700_000_000): DemoState {
         entries: DEMO_ENTRIES,
         certifications: [
           { kind: "existence", expiresAt: now + 86400 * 30, active: true },
-          { kind: "registry", expiresAt: now - 10, active: false },
+          { kind: "registry", expiresAt: now + 86400 * 30, active: true },
         ],
       },
     },

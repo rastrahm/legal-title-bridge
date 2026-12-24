@@ -47,7 +47,7 @@ const es: Record<TourStepId, TourStepCopy> = {
     title: "Venta DvP",
     explain:
       "Vendedor y comprador firman en Phantom: título y Lab USD entran al escrow. Después el puente lleva TRANSFER_REQUEST a Ethereum.",
-    fact: "La evidencia DvP de testnet quedó con la firma truncada RXJ3ak1Y…; el mint del título sí está completo.",
+    fact: "La firma DvP de Devnet y el mint del título se abren completos en el explorer.",
   },
   7: {
     title: "Replay rechazado",
@@ -98,7 +98,7 @@ const en: Record<TourStepId, TourStepCopy> = {
     title: "DvP sale",
     explain:
       "Seller and buyer sign in Phantom: title and Lab USD enter escrow. Then the bridge carries TRANSFER_REQUEST to Ethereum.",
-    fact: "Testnet DvP evidence only archived the truncated signature RXJ3ak1Y…; the title mint is complete.",
+    fact: "The full Devnet DvP signature and the title mint open on the explorer.",
   },
   7: {
     title: "Rejected replay",

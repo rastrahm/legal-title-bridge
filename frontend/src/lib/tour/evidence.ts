@@ -47,9 +47,13 @@ export const TOUR_EVIDENCE = {
     "4LJ1jKZJWcSNzQeiKa2KNweMPxsGuNFqDLoXdFzZdQexJ3b1f1QtjByi8n6MNUQES1WkF1BFx6i3TrTYgwY1tN8c",
   p1First:
     "0x507565a45312f3cf63cc4fa537948ead80328dbbc0640391cdc2c99725d78736",
+  /** Second submit of the same messageId; receipt status 0x0 on Sepolia. */
+  p1Replay:
+    "0x2a54e6bf26403d247f47c1ae5682a8402fd47e2f47d6aaab10a1650388943a52",
   mint: "6HDbgKmdmoBhLjfVNciZiV4tVYDqyTL3LK9Ei6qtQZMU",
-  /** DEPLOY-TESTNET only recorded a truncated DvP signature. */
-  dvpPrefix: "RXJ3ak1Y…",
+  /** Full Devnet DvP escrow signature recovered from the cluster. */
+  dvpEscrow:
+    "RXJ3ak1YBPcJGGowLPTr9pXuyfcEUEGKXnktn29fdmY8jHoX2Nnt9N38yHdQGVoeWiZgnhVfbAbHdNr72be5d3K",
 } as const;
 
 /**
@@ -130,9 +134,9 @@ export function evidenceForStep(step: number): TourEvidenceLink[] {
       return [
         {
           chain: "devnet",
-          hash: TOUR_EVIDENCE.dvpPrefix,
+          hash: TOUR_EVIDENCE.dvpEscrow,
           label: "DvP escrow",
-          hrefKind: "none",
+          hrefKind: "tx",
         },
         {
           chain: "devnet",
@@ -190,12 +194,11 @@ export function historicalNetworkRows(): NetworkEvidenceRow[] {
       direction: "sol_to_eth",
       status: "delivered",
       quorum: "2/3",
-      hash: TOUR_EVIDENCE.dvpPrefix,
+      hash: TOUR_EVIDENCE.dvpEscrow,
       chain: "devnet",
       timeLabel: "2026-11-23",
       rejected: false,
-      detail:
-        "DvP escrow handoff on Devnet (title + Lab USD). Full signature not archived.",
+      detail: "DvP escrow handoff on Devnet (title + Lab USD).",
     },
     {
       messageId: "p1:replay",
@@ -203,7 +206,7 @@ export function historicalNetworkRows(): NetworkEvidenceRow[] {
       direction: "eth_to_sol",
       status: "failed",
       quorum: "2/3",
-      hash: TOUR_EVIDENCE.p1First,
+      hash: TOUR_EVIDENCE.p1Replay,
       chain: "sepolia",
       timeLabel: "2026-11-22",
       rejected: true,

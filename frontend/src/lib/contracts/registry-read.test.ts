@@ -5,6 +5,7 @@ const isCertified = vi.fn();
 const isVerified = vi.fn();
 const getBlockNumber = vi.fn();
 const getLogs = vi.fn();
+const balanceOf = vi.fn();
 
 vi.mock("@/lib/eth-rpc", () => ({
   getReadOnlyEthProvider: vi.fn(() => ({
@@ -21,6 +22,7 @@ vi.mock("ethers", async (importOriginal) => {
     isVerified = isVerified;
     totalIssued = vi.fn(async () => 1000n);
     circulating = vi.fn(async () => 1000n);
+    balanceOf = balanceOf;
     entryCount = vi.fn(async () => 0n);
     verifyLedger = vi.fn(async () => true);
     entryHash = vi.fn();
@@ -35,6 +37,7 @@ vi.mock("ethers", async (importOriginal) => {
 import { addresses } from "@/vendor/shared";
 
 import {
+  LOG_LOOKBACK_BLOCKS,
   listCreatedAssetIds,
   readIssuePreflight,
   readOnChainAssetDetail,
@@ -109,6 +112,21 @@ describe("listCreatedAssetIds", () => {
     const ids = await listCreatedAssetIds(TITLE, 500);
     expect(ids).toContain(ASSET.toLowerCase());
   });
+
+  it("keeps the public-RPC lookback inside the unpruned window", () => {
+    expect(LOG_LOOKBACK_BLOCKS).toBeLessThanOrEqual(10_000);
+  });
+
+  it("chunks getLogs so a pruned wide window is not requested", async () => {
+    getBlockNumber.mockResolvedValue(20_000);
+    getLogs.mockResolvedValue([]);
+    await listCreatedAssetIds(TITLE);
+    expect(getLogs.mock.calls.length).toBeGreaterThan(1);
+    for (const [filter] of getLogs.mock.calls) {
+      const span = Number(filter.toBlock) - Number(filter.fromBlock);
+      expect(span).toBeLessThanOrEqual(2_000);
+    }
+  });
 });
 
 describe("readOnChainAssetDetail", () => {
@@ -117,6 +135,7 @@ describe("readOnChainAssetDetail", () => {
     isCertified.mockReset();
     getBlockNumber.mockReset();
     getLogs.mockReset();
+    balanceOf.mockReset();
   });
 
   it("returns null for Unknown state", async () => {
@@ -130,6 +149,7 @@ describe("readOnChainAssetDetail", () => {
     isCertified.mockResolvedValue(true);
     getBlockNumber.mockResolvedValue(100);
     getLogs.mockResolvedValue([]);
+    balanceOf.mockResolvedValue(0n);
     const detail = await readOnChainAssetDetail(TITLE, ATTEST, ASSET, 50);
     expect(detail).toMatchObject({
       assetId: ASSET.toLowerCase(),
@@ -141,5 +161,28 @@ describe("readOnChainAssetDetail", () => {
       entries: [],
       holders: [],
     });
+  });
+
+  it("falls back to TitleRegistry.balanceOf when Issued logs are pruned", async () => {
+    assetState.mockResolvedValue(1);
+    isCertified.mockResolvedValue(true);
+    getBlockNumber.mockResolvedValue(100);
+    getLogs.mockRejectedValue(new Error("pruned history unavailable"));
+    balanceOf.mockImplementation(async (_asset: string, holder: string) =>
+      holder.toLowerCase().includes("bbbb") ? 5000n : 0n,
+    );
+    const detail = await readOnChainAssetDetail(
+      TITLE,
+      ATTEST,
+      "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      50,
+    );
+    expect(detail?.holders).toEqual([
+      {
+        address:
+          "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        amount: "5000",
+      },
+    ]);
   });
 });

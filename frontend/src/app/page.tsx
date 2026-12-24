@@ -5,21 +5,23 @@ import Link from "next/link";
 
 import { ContextualHelp } from "@/components/ContextualHelp";
 import { useApp } from "@/components/Providers";
+import { useLiveBridgeI2 } from "@/hooks/useLiveBridgeI2";
 import { getActiveNetwork } from "@/lib/config/network";
 import { t } from "@/lib/i18n";
-import { checkI2 } from "@/lib/bridge-status";
 
 /**
  * Home: product pitch, active network, bridge I2 snapshot.
  */
 export default function Home() {
-  const { locale, demo } = useApp();
+  const { locale } = useApp();
   const dict = t(locale);
   const network = getActiveNetwork();
-  const i2 = checkI2({
-    ethCirculating: BigInt(demo.ethCirculating),
-    solIssued: BigInt(demo.solIssued),
-  });
+  const i2 = useLiveBridgeI2();
+  const i2Class = !i2.suppliesReady
+    ? "text-slate-400"
+    : i2.i2Ok
+      ? "text-emerald-300"
+      : "text-rose-300";
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-12">
@@ -52,10 +54,14 @@ export default function Home() {
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
           <dt className="text-sm text-slate-400">I2</dt>
           <dd
-            className={`mt-1 font-medium ${i2 ? "text-emerald-300" : "text-rose-300"}`}
+            className={`mt-1 font-medium ${i2Class}`}
             data-testid="home-i2"
           >
-            {i2 ? dict.i2Ok : dict.i2Bad}
+            {i2.liveErr
+              ? dict.i2ReadFailed
+              : i2.suppliesReady
+                ? `Eth ${i2.ethCirculating} / Sol ${i2.solIssued} — ${i2.i2Ok ? dict.i2Ok : dict.i2Bad}`
+                : dict.tourI2Loading}
           </dd>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">

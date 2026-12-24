@@ -105,6 +105,7 @@ export function NetworkPanel({ rows }: NetworkPanelProps) {
         <div className="space-y-1 border-t border-slate-800 px-4 py-3 text-xs text-slate-300">
           <p className="font-semibold text-slate-100">{dict.networkDetailTitle}</p>
           <p className="font-mono">{active.messageId}</p>
+          <p className="break-all font-mono">{active.hash}</p>
           <p>{active.detail}</p>
           <p className="text-slate-500">
             {active.source === "relayer"

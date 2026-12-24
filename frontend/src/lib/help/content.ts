@@ -39,7 +39,7 @@ const es: Record<HelpScreenId, ScreenHelp> = {
       },
       {
         title: "I2",
-        body: "Compara suministro circulante en Ethereum vs emitido en Solana. Verde = cuadran; rojo = divergencia.",
+        body: "Lee el circulante de Ethereum y el supply de Solana. Verde = cuadran; rojo = divergencia.",
       },
       {
         title: "Vistas",
@@ -217,7 +217,7 @@ const es: Record<HelpScreenId, ScreenHelp> = {
     items: [
       {
         title: "Leído de la cadena",
-        body: "Suministros Eth/Sol e I2 según el estado que la app trata como lectura de cadena (lab: demo store).",
+        body: "Suministros Eth/Sol e I2 leídos de Sepolia y Devnet. El store demo solo aplica en Playwright.",
       },
       {
         title: "Informado por el relayer",
@@ -272,7 +272,7 @@ const en: Record<HelpScreenId, ScreenHelp> = {
       },
       {
         title: "I2",
-        body: "Compares Ethereum circulating supply vs Solana issued. Green = match; red = divergence.",
+        body: "Reads Ethereum circulating supply and Solana mint supply. Green = match; red = divergence.",
       },
       {
         title: "Views",
@@ -449,7 +449,7 @@ const en: Record<HelpScreenId, ScreenHelp> = {
     items: [
       {
         title: "Read from chain",
-        body: "Eth/Sol supplies and I2 from what the app treats as chain read (lab: demo store).",
+        body: "Eth/Sol supplies and I2 read from Sepolia and Devnet. The demo store is Playwright-only.",
       },
       {
         title: "Informed by the relayer",

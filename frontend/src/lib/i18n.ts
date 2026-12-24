@@ -20,6 +20,7 @@ export const dictionaries = {
     chainTruth: "Leído de la cadena",
     i2Ok: "Suministros cuadran (I2)",
     i2Bad: "Divergencia de suministro (I2)",
+    i2ReadFailed: "No se pudo leer I2 de las dos cadenas.",
     confirmTitle: "Confirmar transacción",
     confirmHint:
       "Lo mostrado se decodifica de la transacción a firmar, no del formulario.",
@@ -109,6 +110,11 @@ export const dictionaries = {
     issuePressSign: "Emitir solo prepara el borrador. La tx se envía con «Firmar».",
     deadlineHint: "Espera hasta el deadline; tras hardDeadline puedes reembolsar.",
     relayerDown: "Relayer no disponible. Reintenta más tarde; la cadena sigue siendo la fuente de verdad.",
+    bridgeMessagesHistorical:
+      "Sin mensajes en vivo del relayer. La tabla de abajo es evidencia histórica, no el estado actual del puente.",
+    rpcExplorerFailed:
+      "No se pudieron leer logs on-chain. Se muestran al menos los lotes demo locales.",
+    rpcAssetFailed: "No se pudo leer el activo on-chain.",
     saleCreated: "Listado publicado. Los compradores lo ven en Comprar.",
     saleCancelled: "Oferta cancelada",
     buyStarted:
@@ -221,6 +227,7 @@ export const dictionaries = {
     chainTruth: "Read from chain",
     i2Ok: "Supplies match (I2)",
     i2Bad: "Supply divergence (I2)",
+    i2ReadFailed: "Could not read I2 from both chains.",
     confirmTitle: "Confirm transaction",
     confirmHint:
       "Shown values are decoded from the transaction to sign, not from the form.",
@@ -309,6 +316,11 @@ export const dictionaries = {
     issuePressSign: "Issue only prepares the draft. The tx is sent with «Sign».",
     deadlineHint: "Wait until the deadline; after hardDeadline you may refund.",
     relayerDown: "Relayer unavailable. Retry later; the chain remains the source of truth.",
+    bridgeMessagesHistorical:
+      "No live relayer messages. The table below is historical evidence, not the current bridge state.",
+    rpcExplorerFailed:
+      "Could not read on-chain logs. Local demo lots are still listed.",
+    rpcAssetFailed: "Could not read the asset on-chain.",
     saleCreated: "Listing published. Buyers see it under Buy.",
     saleCancelled: "Offer cancelled",
     buyStarted:

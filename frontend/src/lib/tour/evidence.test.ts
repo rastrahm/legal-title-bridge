@@ -17,7 +17,9 @@ describe("tour evidence", () => {
     expect(evidenceExplorerUrl("devnet", TOUR_EVIDENCE.applyIssue)).toMatch(
       /cluster=devnet/,
     );
-    expect(evidenceExplorerUrl("devnet", TOUR_EVIDENCE.dvpPrefix)).toBeNull();
+    expect(evidenceExplorerUrl("devnet", TOUR_EVIDENCE.dvpEscrow)).toMatch(
+      /RXJ3ak1YBPcJGGowLPTr9pXuyfcEUEGKXnktn29fdmY8jHoX2Nnt9N38yHdQGVoeWiZgnhVfbAbHdNr72be5d3K/,
+    );
     expect(evidenceExplorerUrl("sepolia", "0xdead")).toBeNull();
     expect(evidenceAddressUrl("devnet", TOUR_EVIDENCE.mint)).toMatch(
       /\/address\/6HDbg/,
@@ -32,17 +34,21 @@ describe("tour evidence", () => {
     expect(evidenceForStep(3)[0]?.hash).toBe(TOUR_EVIDENCE.issueUi);
     expect(evidenceForStep(4)).toHaveLength(2);
     expect(evidenceLinkHref(evidenceForStep(4)[0]!)).toBeNull();
-    expect(evidenceForStep(6)[0]?.hash).toBe(TOUR_EVIDENCE.dvpPrefix);
+    expect(evidenceForStep(6)[0]?.hash).toBe(TOUR_EVIDENCE.dvpEscrow);
+    expect(evidenceForStep(6)[0]?.hash.includes("…")).toBe(false);
+    expect(evidenceLinkHref(evidenceForStep(6)[0]!)).toMatch(/\/tx\/RXJ3ak1Y/);
     expect(evidenceLinkHref(evidenceForStep(6)[1]!)).toMatch(/\/address\//);
     expect(evidenceForStep(7)[0]?.hash).toBe(TOUR_EVIDENCE.p1First);
     expect(evidenceForStep(8)).toEqual([]);
   });
 
-  it("keeps a red replay row and does not invent a full DvP signature", () => {
+  it("links the red replay row to the reverting second submit, not the first success", () => {
     const rows = historicalNetworkRows();
-    expect(rows.some((r) => r.rejected && r.msgType === "REPLAY")).toBe(true);
+    const replay = rows.find((r) => r.rejected && r.msgType === "REPLAY");
+    expect(replay?.hash).toBe(TOUR_EVIDENCE.p1Replay);
+    expect(replay?.hash).not.toBe(TOUR_EVIDENCE.p1First);
     const dvp = rows.find((r) => r.msgType === "TRANSFER_REQUEST");
-    expect(dvp?.hash).toBe(TOUR_EVIDENCE.dvpPrefix);
-    expect(dvp?.hash.includes("…")).toBe(true);
+    expect(dvp?.hash).toBe(TOUR_EVIDENCE.dvpEscrow);
+    expect(dvp?.hash.includes("…")).toBe(false);
   });
 });

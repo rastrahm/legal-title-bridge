@@ -44,8 +44,16 @@ const IDENTITY_READ_ABI = [
 
 const titleIface = new Interface(TITLE_READ_ABI);
 
-/** Public RPC eth_getLogs window (Sepolia public nodes ≈ 50k). */
-export const LOG_LOOKBACK_BLOCKS = 45_000;
+/** Public RPC eth_getLogs window. publicnode prunes beyond ~10k blocks. */
+export const LOG_LOOKBACK_BLOCKS = 8_000;
+
+/** Inclusive eth_getLogs chunk. Keep well under pruned-history limits. */
+export const LOG_CHUNK_BLOCKS = 2_000;
+
+/** Lab TitleRegistry holder ids (bytes32) probed when Issued logs are missing. */
+export const LAB_TITLE_HOLDERS = [
+  "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+] as const;
 
 export interface OnChainAssetSummary {
   assetId: string;
@@ -167,7 +175,7 @@ export async function listCreatedAssetIds(
   const latest = await provider.getBlockNumber();
   const fromBlock = Math.max(0, latest - lookback);
   const topic = titleIface.getEvent("AssetCreated")!.topicHash;
-  const logs = await provider.getLogs({
+  const logs = await getLogsChunked(provider, {
     address: titleAddress,
     fromBlock,
     toBlock: latest,
@@ -233,6 +241,7 @@ export async function readOnChainAssetDetail(
 
   const holders = await readHoldersFromIssued(
     provider,
+    titles,
     titleAddress,
     assetId,
     lookback,
@@ -250,8 +259,50 @@ export async function readOnChainAssetDetail(
   };
 }
 
+async function getLogsChunked(
+  provider: ReturnType<typeof getReadOnlyEthProvider>,
+  filter: {
+    address: string;
+    fromBlock: number;
+    toBlock: number;
+    topics: Array<string | null>;
+  },
+): Promise<Log[]> {
+  const logs: Log[] = [];
+  for (
+    let start = filter.fromBlock;
+    start <= filter.toBlock;
+    start += LOG_CHUNK_BLOCKS
+  ) {
+    const end = Math.min(filter.toBlock, start + LOG_CHUNK_BLOCKS - 1);
+    const chunk = await provider.getLogs({
+      address: filter.address,
+      fromBlock: start,
+      toBlock: end,
+      topics: filter.topics,
+    });
+    logs.push(...chunk);
+  }
+  return logs;
+}
+
+async function readHoldersFromBalanceOf(
+  titles: Contract,
+  assetId: string,
+): Promise<Array<{ address: string; amount: string }>> {
+  const holders: Array<{ address: string; amount: string }> = [];
+  for (const holder of LAB_TITLE_HOLDERS) {
+    const amount = (await titles.balanceOf(assetId, holder)) as bigint;
+    if (amount > 0n) {
+      holders.push({ address: holder.toLowerCase(), amount: amount.toString() });
+    }
+  }
+  return holders;
+}
+
 async function readHoldersFromIssued(
   provider: ReturnType<typeof getReadOnlyEthProvider>,
+  titles: Contract,
   titleAddress: string,
   assetId: string,
   lookback: number,
@@ -262,14 +313,14 @@ async function readHoldersFromIssued(
   const assetTopic = "0x" + assetId.replace(/^0x/i, "").toLowerCase().padStart(64, "0");
   let logs: Log[] = [];
   try {
-    logs = await provider.getLogs({
+    logs = await getLogsChunked(provider, {
       address: titleAddress,
       fromBlock,
       toBlock: latest,
       topics: [issuedTopic, assetTopic],
     });
   } catch {
-    return [];
+    return readHoldersFromBalanceOf(titles, assetId);
   }
 
   const totals = new Map<string, bigint>();
@@ -282,6 +333,9 @@ async function readHoldersFromIssued(
     const to = String(parsed.args.to).toLowerCase();
     const amount = BigInt(parsed.args.amount);
     totals.set(to, (totals.get(to) ?? 0n) + amount);
+  }
+  if (totals.size === 0) {
+    return readHoldersFromBalanceOf(titles, assetId);
   }
   return [...totals.entries()].map(([address, amount]) => ({
     address,

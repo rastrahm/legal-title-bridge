@@ -5,8 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ContextualHelp } from "@/components/ContextualHelp";
 import { NetworkPanel } from "@/components/NetworkPanel";
 import { useApp } from "@/components/Providers";
+import { useLiveBridgeI2 } from "@/hooks/useLiveBridgeI2";
 import { buildNetworkRows } from "@/lib/bridge-messages";
-import { checkI2 } from "@/lib/bridge-status";
 import {
   fetchRelayerMessages,
   fetchRelayerStatus,
@@ -27,10 +27,8 @@ export interface PuenteClientProps {
 export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
   const { locale, demo } = useApp();
   const dict = t(locale);
-  const i2 = checkI2({
-    ethCirculating: BigInt(demo.ethCirculating),
-    solIssued: BigInt(demo.solIssued),
-  });
+  const e2e = isE2eLab();
+  const i2 = useLiveBridgeI2();
 
   const [relayer, setRelayer] = useState<RelayerStatus | null>(() =>
     e2eFakeRelayer
@@ -64,12 +62,18 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
   const rows = useMemo(
     () =>
       buildNetworkRows({
-        e2eLab: isE2eLab(),
+        e2eLab: e2e,
         demoMessages: demo.messages,
         relayerMessages,
       }),
-    [demo.messages, relayerMessages],
+    [demo.messages, e2e, relayerMessages],
   );
+
+  const i2Class = !i2.suppliesReady
+    ? "text-slate-400"
+    : i2.i2Ok
+      ? "text-emerald-300"
+      : "text-rose-300";
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
@@ -80,12 +84,18 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
         <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-400">
           {dict.chainTruth}
         </h2>
+        {i2.liveErr ? (
+          <p className="mt-2 text-sm text-amber-300" role="status">
+            {dict.i2ReadFailed}
+          </p>
+        ) : null}
         <p
-          className={`mt-2 text-lg ${i2 ? "text-emerald-300" : "text-rose-300"}`}
+          className={`mt-2 text-lg ${i2Class}`}
           data-testid="chain-i2"
         >
-          Eth {demo.ethCirculating} / Sol {demo.solIssued} —{" "}
-          {i2 ? dict.i2Ok : dict.i2Bad}
+          {i2.suppliesReady
+            ? `Eth ${i2.ethCirculating} / Sol ${i2.solIssued} — ${i2.i2Ok ? dict.i2Ok : dict.i2Bad}`
+            : dict.tourI2Loading}
         </p>
       </section>
 
@@ -107,17 +117,34 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
 
       <section>
         <h2 className="mb-3 text-lg font-semibold">{dict.messages}</h2>
-        <ul className="space-y-2 text-sm">
-          {demo.messages.map((m) => (
-            <li
-              key={m.messageId}
-              className="rounded border border-slate-800 px-3 py-2 font-mono text-xs"
-              data-testid={`msg-${m.status}`}
-            >
-              [{m.status}] {m.messageId}
-            </li>
-          ))}
-        </ul>
+        {e2e ? (
+          <ul className="space-y-2 text-sm">
+            {demo.messages.map((m) => (
+              <li
+                key={m.messageId}
+                className="rounded border border-slate-800 px-3 py-2 font-mono text-xs"
+                data-testid={`msg-${m.status}`}
+              >
+                [{m.status}] {m.messageId}
+              </li>
+            ))}
+          </ul>
+        ) : relayerMessages && relayerMessages.length > 0 ? (
+          <ul className="space-y-2 text-sm">
+            {relayerMessages.map((m, index) => (
+              <li
+                key={m.messageId ?? `relayer:${index}`}
+                className="rounded border border-slate-800 px-3 py-2 font-mono text-xs"
+              >
+                [{m.status ?? "seen"}] {m.messageId ?? `relayer:${index}`}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-slate-400" data-testid="bridge-messages-historical">
+            {dict.bridgeMessagesHistorical}
+          </p>
+        )}
       </section>
 
       <NetworkPanel rows={rows} />

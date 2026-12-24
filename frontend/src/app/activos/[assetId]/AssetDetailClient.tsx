@@ -94,12 +94,15 @@ export function AssetDetailClient({
     );
   }, [demoAsset, chain, e2eBreakLedger]);
 
-  const holders = chain?.holders?.length
-    ? chain.holders
-    : (demoAsset?.holders ?? []);
+  const liveExplorer = !isE2eLab();
+  const holders = liveExplorer
+    ? (chain?.holders ?? [])
+    : chain?.holders?.length
+      ? chain.holders
+      : (demoAsset?.holders ?? []);
 
-  const certifications = demoAsset?.certifications ??
-    (chain
+  const certifications = liveExplorer
+    ? chain
       ? [
           {
             kind: "existence+registral",
@@ -107,7 +110,17 @@ export function AssetDetailClient({
             active: chain.certified,
           },
         ]
-      : []);
+      : []
+    : (demoAsset?.certifications ??
+      (chain
+        ? [
+            {
+              kind: "existence+registral",
+              expiresAt: 0,
+              active: chain.certified,
+            },
+          ]
+        : []));
 
   const description =
     demoAsset?.description ??
@@ -115,17 +128,20 @@ export function AssetDetailClient({
       ? `Estado ${chain.state} · circulating ${chain.circulating} · issued ${chain.totalIssued}`
       : "");
 
-  const safeDescLink = useMemo(
-    () => (demoAsset ? sanitizeHttpsUrl(demoAsset.description) : null),
-    [demoAsset],
-  );
+  const safeDescLink = useMemo(() => {
+    if (!demoAsset) return null;
+    const url = sanitizeHttpsUrl(demoAsset.description);
+    if (!url) return null;
+    if (/example\.com/i.test(url)) return null;
+    return url;
+  }, [demoAsset]);
 
   if (!demoAsset && !chain && !loading) {
     return (
       <main className="mx-auto max-w-3xl px-6 py-16 text-center">
         <h1 className="text-2xl font-bold">{dict.assetNotFound}</h1>
         {chainErr ? (
-          <p className="mt-2 text-sm text-amber-300">{chainErr}</p>
+          <p className="mt-2 text-sm text-amber-300">{dict.rpcAssetFailed}</p>
         ) : null}
       </main>
     );
@@ -157,7 +173,7 @@ export function AssetDetailClient({
           </p>
         ) : null}
         {chainErr ? (
-          <p className="text-xs text-amber-300">RPC: {chainErr}</p>
+          <p className="text-xs text-amber-300">{dict.rpcAssetFailed}</p>
         ) : null}
       </header>
       <ContextualHelp screen="activoDetalle" />

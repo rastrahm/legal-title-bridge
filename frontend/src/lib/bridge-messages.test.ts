@@ -49,6 +49,14 @@ describe("buildNetworkRows", () => {
     });
     expect(rows[0]?.source).toBe("evidence");
     expect(rows.some((r) => r.rejected)).toBe(true);
+    expect(rows.some((r) => r.messageId.includes("demo"))).toBe(false);
+    const replay = rows.find((r) => r.msgType === "REPLAY");
+    expect(replay?.hash).toBe(
+      "0x2a54e6bf26403d247f47c1ae5682a8402fd47e2f47d6aaab10a1650388943a52",
+    );
+    expect(replay?.href).toContain(
+      "0x2a54e6bf26403d247f47c1ae5682a8402fd47e2f47d6aaab10a1650388943a52",
+    );
   });
 
   it("fills relayer defaults and treats null messages as evidence", () => {

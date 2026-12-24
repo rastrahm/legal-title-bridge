@@ -6,14 +6,12 @@ import { useEffect, useMemo, useState } from "react";
 import { NetworkPanel } from "@/components/NetworkPanel";
 import { TourExplain } from "@/components/TourExplain";
 import { useApp } from "@/components/Providers";
+import { useLiveBridgeI2 } from "@/hooks/useLiveBridgeI2";
 import { buildNetworkRows } from "@/lib/bridge-messages";
-import { checkI2 } from "@/lib/bridge-status";
-import { getActiveNetwork } from "@/lib/config/network";
 import { t } from "@/lib/i18n";
 import { fetchRelayerMessages, type RelayerMessage } from "@/lib/relayer-client";
 import { resolveRelayerBaseUrl } from "@/lib/relayer-url";
 import { TOUR_ASSET_ID } from "@/lib/tour/evidence";
-import { readLiveBridgeI2, type LiveBridgeI2 } from "@/lib/tour/live-i2";
 import type { TourStepId } from "@/lib/tour/steps";
 import { isE2eLab } from "@/lib/wallets/env";
 
@@ -27,36 +25,12 @@ export interface TourClientProps {
 export function TourClient({ step }: TourClientProps) {
   const { locale, demo } = useApp();
   const dict = t(locale);
-  const network = getActiveNetwork();
   const e2e = isE2eLab();
-  const liveNet = !e2e && network.networkId === "sepolia-devnet";
+  const i2View = useLiveBridgeI2();
 
-  const [live, setLive] = useState<LiveBridgeI2 | null>(null);
-  const [liveErr, setLiveErr] = useState<string | null>(null);
   const [relayerMessages, setRelayerMessages] = useState<RelayerMessage[] | null>(
     null,
   );
-
-  useEffect(() => {
-    if (!liveNet) return;
-    let cancelled = false;
-    void readLiveBridgeI2()
-      .then((value) => {
-        if (!cancelled) {
-          setLive(value);
-          setLiveErr(null);
-        }
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setLive(null);
-          setLiveErr(err instanceof Error ? err.message : String(err));
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [liveNet]);
 
   useEffect(() => {
     if (e2e) return;
@@ -75,23 +49,11 @@ export function TourClient({ step }: TourClientProps) {
     };
   }, [e2e]);
 
-  const suppliesReady = !liveNet || live != null;
-  const ethCirculating = liveNet
-    ? (live?.ethCirculating ?? "—")
-    : demo.ethCirculating;
-  const solIssued = liveNet ? (live?.solIssued ?? "—") : demo.solIssued;
-  const i2 =
-    suppliesReady && liveNet
-      ? checkI2({
-          ethCirculating: BigInt(ethCirculating),
-          solIssued: BigInt(solIssued),
-        })
-      : suppliesReady
-        ? checkI2({
-            ethCirculating: BigInt(demo.ethCirculating),
-            solIssued: BigInt(demo.solIssued),
-          })
-        : false;
+  const suppliesReady = i2View.suppliesReady;
+  const ethCirculating = i2View.ethCirculating;
+  const solIssued = i2View.solIssued;
+  const i2 = i2View.i2Ok;
+  const liveErr = i2View.liveErr;
 
   const rows = useMemo(
     () =>
@@ -131,7 +93,7 @@ export function TourClient({ step }: TourClientProps) {
           </h2>
           {liveErr ? (
             <p className="mt-2 text-sm text-amber-300" role="status">
-              {liveErr}
+              {dict.i2ReadFailed}
             </p>
           ) : null}
           <p
