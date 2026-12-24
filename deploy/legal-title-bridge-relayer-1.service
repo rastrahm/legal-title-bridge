@@ -1,0 +1,28 @@
+# Legal Title Bridge — relayer-1 GET-only status API (testnet lab).
+# Install on the demo VM:
+#   sudo cp deploy/legal-title-bridge-relayer-1.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now legal-title-bridge-relayer-1.service
+#
+# Requires secrets/relayers/1.json owned by rastrahm (mode 600). Never commit that file.
+# WorkingDirectory is the repo root so the runner can resolve secrets/relayers/1.json.
+
+[Unit]
+Description=Legal Title Bridge relayer-1 status API
+After=network.target
+
+[Service]
+Type=simple
+User=rastrahm
+Group=rastrahm
+WorkingDirectory=/home/rastrahm/legal-title-bridge
+Environment=NODE_ENV=production
+Environment=RELAYER_ID=1
+Environment=PORT=3101
+ExecStart=/usr/bin/node relayer/scripts/run-relayer-status.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
