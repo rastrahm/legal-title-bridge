@@ -2,6 +2,8 @@
 
 Puente Ethereum ↔ Solana para títulos legales (vino en depósito fiscal, v1). Laboratorio en redes locales y de prueba (**Sepolia** + **Solana Devnet**). No es producción ni asesoramiento legal.
 
+Demo público de laboratorio: [https://demo.rastrahm.site](https://demo.rastrahm.site) — solo Sepolia + Solana Devnet. No es mainnet, no es producción y no es un activo legal real.
+
 ## Estado (v1 lab · 2026-11-23)
 
 | Fase | Estado |
