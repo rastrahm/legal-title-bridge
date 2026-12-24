@@ -51,8 +51,14 @@ const AppContext = createContext<AppContextValue | null>(null);
 /**
  * Client shell: locale, demo store, wallet network state for guards.
  */
-export function Providers({ children }: { children: ReactNode }) {
-  const { locale, dict, setLocale } = useLocale("es");
+export function Providers({
+  children,
+  initialLocale = "es",
+}: {
+  children: ReactNode;
+  initialLocale?: Locale;
+}) {
+  const { locale, dict, setLocale } = useLocale(initialLocale);
   const [demo, setDemoState] = useState(() => createDemoState());
   // Local / E2E: pre-seed both so Playwright stubs pass W2 without extensions.
   // Sepolia+Devnet: Eth starts disconnected; Sol genesis is the known Devnet hash

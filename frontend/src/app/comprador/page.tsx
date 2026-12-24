@@ -84,8 +84,9 @@ export default function CompradorPage() {
     }
   }
 
-  const statusLabel =
-    status === "verified"
+  const statusLabel = !holder
+    ? dict.buyerNeedWallet
+    : status === "verified"
       ? dict.buyerStatusVerified
       : status === "unverified"
         ? dict.buyerStatusUnverified

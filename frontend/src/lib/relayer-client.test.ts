@@ -41,8 +41,34 @@ describe("fetchRelayerStatus", () => {
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
     expect(status.messageCount).toBe(0);
-    expect(status.ethCirculating).toBe("—");
-    expect(status.i2Ok).toBe(false);
+    expect(status.informedI2).toBe(false);
+    expect(status.i2Ok).toBeNull();
+    expect(status.ethCirculating).toBeNull();
+    expect(status.solIssued).toBeNull();
+  });
+
+  it("reads I2 fields from reconcile when the runner publishes them", async () => {
+    const fetchImpl = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ok: true,
+        messageCount: 0,
+        source: "relayer",
+        reconcile: {
+          i2Ok: true,
+          ethCirculating: "5000",
+          solIssued: "5000",
+        },
+      }),
+    });
+    const status = await fetchRelayerStatus({
+      baseUrl: "https://demo.rastrahm.site",
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    expect(status.informedI2).toBe(true);
+    expect(status.i2Ok).toBe(true);
+    expect(status.ethCirculating).toBe("5000");
+    expect(status.solIssued).toBe("5000");
   });
 
   it("throws when GET /status is not ok", async () => {

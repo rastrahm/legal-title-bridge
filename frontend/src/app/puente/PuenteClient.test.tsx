@@ -55,3 +55,36 @@ describe("PuenteClient", () => {
     expect(screen.queryByText(/issue:demo/)).not.toBeInTheDocument();
   });
 });
+
+describe("PuenteClient live relayer status", () => {
+  it("does not invent I2=false when the relayer has no reconcile snapshot", async () => {
+    const { fetchRelayerStatus, fetchRelayerMessages } = await import(
+      "@/lib/relayer-client"
+    );
+    vi.mocked(fetchRelayerStatus).mockResolvedValueOnce({
+      i2Ok: null,
+      ethCirculating: null,
+      solIssued: null,
+      messageCount: 0,
+      informedI2: false,
+    });
+    vi.mocked(fetchRelayerMessages).mockResolvedValueOnce([]);
+
+    render(
+      <Providers>
+        <PuenteClient />
+      </Providers>,
+    );
+
+    expect(await screen.findByTestId("relayer-status")).toHaveTextContent(
+      /no informa un cuadre|no I2 snapshot/i,
+    );
+    expect(screen.getByTestId("relayer-status")).not.toHaveTextContent(
+      /I2=false/,
+    );
+    expect(screen.getByTestId("relayer-status")).not.toHaveTextContent(/eth=—/);
+    expect(screen.getByTestId("relayer-status")).not.toHaveTextContent(
+      /Relayer no disponible|Relayer unavailable/,
+    );
+  });
+});

@@ -5,6 +5,17 @@
 
 import { z } from "zod";
 
+const ReconcileSchema = z
+  .object({
+    i2Ok: z.boolean().optional(),
+    i2Balanced: z.boolean().optional(),
+    ethCirculating: z.string().optional(),
+    ethIssued: z.string().optional(),
+    solIssued: z.string().optional(),
+    solSupply: z.string().optional(),
+  })
+  .passthrough();
+
 const StatusSchema = z
   .object({
     i2Ok: z.boolean().optional(),
@@ -13,16 +24,47 @@ const StatusSchema = z
     messageCount: z.number().int().nonnegative().optional(),
     ok: z.boolean().optional(),
     source: z.string().optional(),
+    reconcile: ReconcileSchema.nullable().optional(),
   })
-  .passthrough()
-  .transform((raw) => ({
-    i2Ok: raw.i2Ok ?? false,
-    ethCirculating: raw.ethCirculating ?? "—",
-    solIssued: raw.solIssued ?? "—",
-    messageCount: raw.messageCount ?? 0,
-  }));
+  .passthrough();
 
-export type RelayerStatus = z.infer<typeof StatusSchema>;
+export interface RelayerStatus {
+  /** True only when the relayer published I2, eth, and sol from a snapshot. */
+  informedI2: boolean;
+  i2Ok: boolean | null;
+  ethCirculating: string | null;
+  solIssued: string | null;
+  messageCount: number;
+}
+
+function informedSupply(value: string | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed === "—") return null;
+  return trimmed;
+}
+
+function parseRelayerStatus(raw: z.infer<typeof StatusSchema>): RelayerStatus {
+  const reconcile = raw.reconcile ?? null;
+  const i2OkRaw = raw.i2Ok ?? reconcile?.i2Ok ?? reconcile?.i2Balanced;
+  const ethRaw =
+    informedSupply(raw.ethCirculating) ??
+    informedSupply(reconcile?.ethCirculating) ??
+    informedSupply(reconcile?.ethIssued);
+  const solRaw =
+    informedSupply(raw.solIssued) ??
+    informedSupply(reconcile?.solIssued) ??
+    informedSupply(reconcile?.solSupply);
+  const informedI2 =
+    typeof i2OkRaw === "boolean" && ethRaw != null && solRaw != null;
+  return {
+    informedI2,
+    i2Ok: informedI2 ? Boolean(i2OkRaw) : null,
+    ethCirculating: informedI2 ? ethRaw : null,
+    solIssued: informedI2 ? solRaw : null,
+    messageCount: raw.messageCount ?? 0,
+  };
+}
 
 const RelayerMessageSchema = z
   .object({
@@ -65,7 +107,7 @@ export async function fetchRelayerStatus(
     throw new Error(`relayer status HTTP ${res.status}`);
   }
   const json: unknown = await res.json();
-  return StatusSchema.parse(json);
+  return parseRelayerStatus(StatusSchema.parse(json));
 }
 
 /**

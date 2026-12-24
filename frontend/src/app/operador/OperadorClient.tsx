@@ -280,7 +280,7 @@ export function OperadorClient({
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
       <NetworkBanner
-        visible={!guard.ethOk || !guard.solOk}
+        visible={Boolean(ethAddress) && !guard.ethOk}
         message={dict.networkMismatch}
       />
       <h1 className="text-3xl font-bold">{dict.navOperator}</h1>
@@ -305,6 +305,11 @@ export function OperadorClient({
       <p className="text-sm text-slate-400" data-testid="eth-address">
         {ethAddress ?? "—"}
       </p>
+      {!ethAddress ? (
+        <p className="text-sm text-amber-200" data-testid="op-need-wallet">
+          {dict.operatorNeedWallet}
+        </p>
+      ) : null}
 
       <button
         type="button"

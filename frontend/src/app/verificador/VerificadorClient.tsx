@@ -264,11 +264,14 @@ export function VerificadorClient({
         data-testid="eip712-preview"
       >
         <p className="mb-2 text-xs uppercase tracking-wide text-slate-500">
-          Vista previa (lo que va a la cadena)
+          {dict.eip712PreviewTitle}
         </p>
-        <p>País: {countryName} → código {country || "—"}</p>
         <p>
-          Inversor:{" "}
+          {dict.eip712Country}: {countryName} → {dict.eip712Code}{" "}
+          {country || "—"}
+        </p>
+        <p>
+          {dict.eip712Investor}:{" "}
           {investorType === "2"
             ? dict.investorInstitutional
             : investorType === "1"
@@ -276,11 +279,11 @@ export function VerificadorClient({
               : "—"}
         </p>
         <p>
-          Vence: {expiresDate || "—"}
+          {dict.eip712Expires}: {expiresDate || "—"}
           {expiryUnix != null ? ` → ${expiryUnix}` : ""}
         </p>
         <p>
-          Certificación:{" "}
+          {dict.eip712Certification}:{" "}
           {attestKind === "1"
             ? dict.attestKindRegistral
             : dict.attestKindExistence}

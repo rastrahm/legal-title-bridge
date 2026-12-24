@@ -33,6 +33,7 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
   const [relayer, setRelayer] = useState<RelayerStatus | null>(() =>
     e2eFakeRelayer
       ? {
+          informedI2: true,
           i2Ok: false,
           ethCirculating: "999",
           solIssued: "1",
@@ -103,14 +104,19 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
         <h2 className="text-sm font-semibold uppercase tracking-wide text-amber-200/80">
           {dict.relayerInformed}
         </h2>
-        {relayer ? (
+        {relayer?.informedI2 ? (
           <p data-testid="relayer-status" className="mt-2 text-sm text-slate-300">
-            Relayer dice I2={String(relayer.i2Ok)} eth={relayer.ethCirculating}{" "}
-            sol={relayer.solIssued} msgs={relayer.messageCount}
+            {dict.relayerInformedI2}={String(relayer.i2Ok)} eth=
+            {relayer.ethCirculating} sol={relayer.solIssued} msgs=
+            {relayer.messageCount}
+          </p>
+        ) : relayer ? (
+          <p data-testid="relayer-status" className="mt-2 text-sm text-slate-300">
+            {dict.relayerNoI2} msgs={relayer.messageCount}
           </p>
         ) : (
           <p className="mt-2 text-sm text-slate-500" data-testid="relayer-status">
-            {relayerError ?? dict.relayerDown}
+            {relayerError ? dict.relayerDown : dict.relayerChecking}
           </p>
         )}
       </section>

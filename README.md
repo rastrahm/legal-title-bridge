@@ -2,6 +2,8 @@
 
 Ethereum ↔ Solana legal-title bridge (bonded wine lot, v1 lab). Target testnets: **Sepolia** + **Solana Devnet**. Not production; not legal advice.
 
+Public lab demo: [https://demo.rastrahm.site](https://demo.rastrahm.site) — laboratory on Sepolia + Solana Devnet only. Not mainnet, not production, not a real legal asset.
+
 **Status (2026-11-23):** BOOT→**SOLV** closed · `make check` green · Sepolia + Solana Devnet evidence.
 
 ## Quickstart

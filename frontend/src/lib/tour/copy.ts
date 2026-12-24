@@ -41,7 +41,7 @@ const es: Record<TourStepId, TourStepCopy> = {
     title: "Cuadrar I2",
     explain:
       "I2 compara el circulante de Ethereum con el supply emitido en Solana. Verde solo si las dos lecturas on-chain coinciden.",
-    fact: "Si Ethereum muestra 5000 y Solana 1000, I2 tiene que verse en rojo. No se finge el verde.",
+    fact: "I2 se ve en verde solo si las dos lecturas on-chain coinciden; si no coinciden, se ve en rojo. La lectura viva de abajo es la que manda.",
   },
   6: {
     title: "Venta DvP",
@@ -92,7 +92,7 @@ const en: Record<TourStepId, TourStepCopy> = {
     title: "Check I2",
     explain:
       "I2 compares Ethereum circulating supply with Solana issued supply. Green only when both on-chain reads match.",
-    fact: "If Ethereum shows 5000 and Solana 1000, I2 must render red. The UI does not fake green.",
+    fact: "I2 looks green only when the two on-chain reads match; if they diverge, it looks red. The live reading below is what counts.",
   },
   6: {
     title: "DvP sale",

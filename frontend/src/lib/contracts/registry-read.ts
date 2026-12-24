@@ -195,6 +195,19 @@ export async function listCreatedAssetIds(
 }
 
 /**
+ * Fast I2 read: circulating supply only. No holder ledger and no log scan.
+ */
+export async function readAssetCirculating(
+  titleAddress: string,
+  assetId: string,
+): Promise<string> {
+  const provider = getReadOnlyEthProvider();
+  const titles = new Contract(titleAddress, TITLE_READ_ABI, provider);
+  const circulating = (await titles.circulating(assetId)) as bigint;
+  return circulating.toString();
+}
+
+/**
  * Load explorer detail for one asset (state, cert, ledger, holders from Issued).
  */
 export async function readOnChainAssetDetail(

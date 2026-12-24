@@ -239,9 +239,14 @@ export default function CarteraVenderPage() {
         )}
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-4" data-testid="lab-examples-offers">
         <h2 className="text-lg font-semibold">{dict.offersReceivedTitle}</h2>
         <p className="text-sm text-slate-400">{dict.offersReceivedHint}</p>
+        {offersReceived.some((r) => r.labExample) ? (
+          <p className="text-sm text-amber-200" data-testid="lab-offers-note">
+            {dict.labOffersNote}
+          </p>
+        ) : null}
         {offersReceived.length === 0 ? (
           <p className="text-sm text-slate-500">{dict.noOffersYet}</p>
         ) : (

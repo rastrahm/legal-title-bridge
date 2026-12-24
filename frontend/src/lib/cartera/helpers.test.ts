@@ -82,11 +82,11 @@ describe("filters", () => {
     ).toEqual(["p", "r"]);
   });
 
-  it("hides lab catalog outside demo path", () => {
+  it("keeps lab catalog visible and marked outside the E2E demo path", () => {
     const real = listing();
     const lab = listing({ listingId: "lab", labExample: true });
     expect(filterBuyCatalog([real, lab], true)).toHaveLength(2);
-    expect(filterBuyCatalog([real, lab], false)).toEqual([real]);
+    expect(filterBuyCatalog([real, lab], false)).toEqual([real, lab]);
   });
 });
 

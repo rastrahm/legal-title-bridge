@@ -45,14 +45,14 @@ export function filterOffersReceived(
   });
 }
 
-/** Buy catalog: open listings; hide lab fixtures outside E2E demo path. */
+/** Buy catalog: open listings. Lab lots stay visible and marked as lab examples. */
 export function filterBuyCatalog(
   listings: DemoListing[],
   demoPath: boolean,
 ): DemoListing[] {
   const open = listings.filter((l) => l.status === "Open");
   if (demoPath) return open;
-  return open.filter((l) => !l.labExample && isSolanaPubkey(l.seller));
+  return open.filter((l) => Boolean(l.labExample) || isSolanaPubkey(l.seller));
 }
 
 export interface PendingOfferInput {

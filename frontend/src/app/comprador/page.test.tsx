@@ -32,6 +32,12 @@ describe("CompradorPage", () => {
       "href",
       "/verificador",
     );
+    expect(screen.getByTestId("buyer-verify-status")).toHaveTextContent(
+      /Phantom/i,
+    );
+    expect(screen.getByTestId("buyer-verify-status")).not.toHaveTextContent(
+      /RPC|cadena \(RPC\)|Could not read the chain/i,
+    );
   });
 
   it("connects Phantom, shows holder, links verifier, and confirms entry", async () => {
