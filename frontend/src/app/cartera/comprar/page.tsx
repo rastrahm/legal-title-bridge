@@ -15,7 +15,7 @@ import {
   isSolWalletReady,
 } from "@/lib/cartera/helpers";
 import { useDemoPurchasePath } from "@/lib/cartera/purchase";
-import { LAB_PAYMENT_LABEL, type DemoListing } from "@/lib/demo/store";
+import { DEMO_ASSET_ID, LAB_PAYMENT_LABEL, type DemoListing } from "@/lib/demo/store";
 import { t } from "@/lib/i18n";
 import { hexTimeSuffix, unixSeconds } from "@/lib/time";
 
@@ -104,10 +104,12 @@ export default function CarteraComprarPage() {
                 >
                   <div>
                     <p className="text-lg font-medium text-slate-50">
-                      {listing.assetName}
+                      {listing.assetId.toLowerCase() === DEMO_ASSET_ID.toLowerCase()
+                        ? dict.demoLotName
+                        : listing.assetName}
                     </p>
                     <p className="mt-1 text-sm text-slate-400">
-                      {listing.titleAmount} u. · {listing.priceLabel}
+                      {listing.titleAmount} {dict.listingUnits} · {listing.priceLabel}
                     </p>
                     {listing.labExample ? (
                       <span className="mt-2 inline-block rounded-full border border-amber-800/80 px-2 py-0.5 text-[10px] uppercase tracking-wide text-amber-200">

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { AssetDetailClient } from "./AssetDetailClient";
+import { AssetInvalid, AssetLoading } from "./AssetInvalid";
 import { parseAssetId } from "@/lib/asset-id";
 
 /**
@@ -18,12 +19,7 @@ export default async function AssetDetailPage({
   const assetId = parseAssetId(raw);
 
   if (!assetId) {
-    return (
-      <main className="mx-auto max-w-3xl px-6 py-16 text-center">
-        <h1 className="text-2xl font-bold">assetId inválido</h1>
-        <p className="mt-2 text-slate-400">Debe ser bytes32 hex (0x + 64).</p>
-      </main>
-    );
+    return <AssetInvalid />;
   }
 
   const flag = (k: string) => {
@@ -33,11 +29,7 @@ export default async function AssetDetailPage({
 
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-3xl px-6 py-16 text-center">
-          <p>Cargando activo…</p>
-        </main>
-      }
+      fallback={<AssetLoading />}
     >
       <AssetDetailClient
         assetId={assetId}

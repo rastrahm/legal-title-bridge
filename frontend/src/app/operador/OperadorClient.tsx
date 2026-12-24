@@ -127,7 +127,7 @@ export function OperadorClient({
     try {
       const amount = BigInt(formAmount || "0");
       if (amount <= 0n) {
-        setNotice("Monto debe ser > 0");
+        setNotice(dict.opAmountPositive);
         setSimOk(false);
         return;
       }
@@ -201,7 +201,7 @@ export function OperadorClient({
   async function confirmIssue() {
     if (!pendingTx?.to || !pendingTx.data) return;
     setBusy(true);
-    setNotice("Enviando a MetaMask… confirmá createAsset y/o issue.");
+    setNotice(dict.opSending);
     try {
       if (isE2eLab()) {
         setDemo((prev) => ({
@@ -510,12 +510,12 @@ export function OperadorClient({
             })();
           }}
         >
-          Decidir DvP
+          {dict.btnDecide}
         </button>
       </div>
 
       <label className="block max-w-xl text-sm" htmlFor="decide-transfer">
-        transferId (decide on-chain, rol operator)
+        {dict.decideTransferLabel}
         <input
           id="decide-transfer"
           className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs"
@@ -553,9 +553,7 @@ export function OperadorClient({
         {formAmount}:{formTo}
       </p>
       <p className="text-xs text-slate-500">
-        {dict.issuePressSign} Cuenta{" "}
-        <span className="font-mono">issuer</span> en MetaMask. Asset nuevo: quórum
-        existencia + registral → Emitir → Firmar (createAsset + issue).
+        {dict.issuePressSign} {dict.issueFooter}
       </p>
     </main>
   );

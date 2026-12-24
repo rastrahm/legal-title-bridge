@@ -7,6 +7,7 @@ import { ContextualHelp } from "@/components/ContextualHelp";
 import { useApp } from "@/components/Providers";
 import { resolveAddresses } from "@/lib/addresses";
 import { listCreatedAssetIds } from "@/lib/contracts/registry-read";
+import { DEMO_ASSET_ID } from "@/lib/demo/store";
 import { isE2eLab } from "@/lib/wallets/env";
 import { t } from "@/lib/i18n";
 
@@ -53,14 +54,18 @@ export default function ActivosIndexPage() {
   const byId = new Map<string, ListedAsset>();
   for (const a of Object.values(demo.assets)) {
     const id = a.assetId.toLowerCase();
-    byId.set(id, { assetId: id, name: a.name, source: "demo" });
+    byId.set(id, {
+      assetId: id,
+      name: id === DEMO_ASSET_ID.toLowerCase() ? dict.demoLotName : a.name,
+      source: "demo",
+    });
   }
   for (const id of onChainIds) {
     const key = id.toLowerCase();
     if (!byId.has(key)) {
       byId.set(key, {
         assetId: key,
-        name: `Lote ${key.slice(0, 10)}…`,
+        name: `${dict.lotFallback} ${key.slice(0, 10)}…`,
         source: "onchain",
       });
     }
@@ -74,7 +79,7 @@ export default function ActivosIndexPage() {
         <ContextualHelp screen="activos" />
       </div>
       {loading ? (
-        <p className="mt-6 text-sm text-slate-400">Cargando activos on-chain…</p>
+        <p className="mt-6 text-sm text-slate-400">{dict.explorerLoading}</p>
       ) : null}
       {rpcErr ? (
         <p className="mt-4 text-sm text-amber-300" role="status">
@@ -100,7 +105,7 @@ export default function ActivosIndexPage() {
         ))}
       </ul>
       {assets.length === 0 && !loading ? (
-        <p className="mt-8 text-sm text-slate-400">No hay activos listados.</p>
+        <p className="mt-8 text-sm text-slate-400">{dict.explorerEmpty}</p>
       ) : null}
     </main>
   );

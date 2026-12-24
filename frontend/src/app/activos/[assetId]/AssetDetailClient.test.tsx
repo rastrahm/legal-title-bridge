@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/wallets/env", () => ({
@@ -46,5 +47,32 @@ describe("AssetDetailClient", () => {
     expect(screen.queryByText(/example\.com/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/registry — vencida/i)).not.toBeInTheDocument();
     expect(screen.getByText(/existence\+registral — vigente/i)).toBeInTheDocument();
+  });
+
+  it("translates the lot sheet when locale is EN", async () => {
+    const user = userEvent.setup();
+    render(
+      <Providers>
+        <AssetDetailClient assetId={DEMO_ASSET_ID} />
+      </Providers>,
+    );
+    expect(await screen.findByTestId("asset-onchain-state")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "EN" }));
+    expect(screen.getByTestId("asset-description")).toHaveTextContent(
+      /Laboratory lot Rioja 2019|Lab lot Rioja 2019/i,
+    );
+    expect(screen.getByTestId("asset-onchain-state")).toHaveTextContent(
+      /certified/i,
+    );
+    expect(screen.getByRole("heading", { name: /Holders/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /Certifications/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/existence\+registral — active/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Lote de laboratorio/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/certificado/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Titulares")).not.toBeInTheDocument();
+    expect(screen.queryByText("Certificaciones")).not.toBeInTheDocument();
+    expect(screen.queryByText(/vigente/)).not.toBeInTheDocument();
   });
 });

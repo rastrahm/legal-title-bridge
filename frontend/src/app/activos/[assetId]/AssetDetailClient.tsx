@@ -13,6 +13,7 @@ import {
 import { sanitizeHttpsUrl } from "@/lib/links";
 import { t } from "@/lib/i18n";
 import type { AssetId } from "@/lib/asset-id";
+import { DEMO_ASSET_ID } from "@/lib/demo/store";
 import type { LedgerEntry } from "@/lib/ledger";
 import { isE2eLab } from "@/lib/wallets/env";
 
@@ -81,8 +82,10 @@ export function AssetDetailClient({
 
   const displayName = e2eXss
     ? '<img src=x onerror="window.__xss=1">'
-    : (demoAsset?.name ??
-      (chain ? `Lote ${idKey.slice(0, 10)}…` : ""));
+    : idKey === DEMO_ASSET_ID.toLowerCase()
+      ? dict.demoLotName
+      : (demoAsset?.name ??
+        (chain ? `${dict.lotFallback} ${idKey.slice(0, 10)}…` : ""));
 
   const entries: LedgerEntry[] = useMemo(() => {
     const base = chain?.entries?.length
@@ -123,10 +126,12 @@ export function AssetDetailClient({
         : []));
 
   const description =
-    demoAsset?.description ??
-    (chain
-      ? `Estado ${chain.state} · circulating ${chain.circulating} · issued ${chain.totalIssued}`
-      : "");
+    idKey === DEMO_ASSET_ID.toLowerCase()
+      ? dict.demoLotDescription
+      : (demoAsset?.description ??
+        (chain
+          ? `${chain.state} · circulating ${chain.circulating} · issued ${chain.totalIssued}`
+          : ""));
 
   const safeDescLink = useMemo(() => {
     if (!demoAsset) return null;
@@ -151,7 +156,7 @@ export function AssetDetailClient({
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
       <header className="space-y-2">
         <h1 className="text-3xl font-bold" data-testid="asset-name">
-          {loading && !demoAsset ? "Cargando…" : displayName}
+          {loading && !demoAsset ? dict.assetLoading : displayName}
         </h1>
         <p className="font-mono text-xs text-slate-500">{assetId}</p>
         <p data-testid="asset-description">{description}</p>
@@ -168,7 +173,9 @@ export function AssetDetailClient({
         {chain ? (
           <p className="text-xs text-emerald-300" data-testid="asset-onchain-state">
             On-chain: {chain.state}
-            {chain.certified ? " · certificado" : " · sin quórum de certificación"}
+            {chain.certified
+              ? ` · ${dict.assetCertified}`
+              : ` · ${dict.assetUncertified}`}
             {" · "}circulating {chain.circulating}
           </p>
         ) : null}
@@ -183,10 +190,10 @@ export function AssetDetailClient({
       </p>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Titulares</h2>
+        <h2 className="mb-3 text-lg font-semibold">{dict.assetHolders}</h2>
         <ul className="space-y-2 text-sm">
           {holders.length === 0 ? (
-            <li className="text-slate-500">Sin titulares en la ventana de logs.</li>
+            <li className="text-slate-500">{dict.assetNoHolders}</li>
           ) : (
             holders.map((h) => (
               <li key={h.address} className="font-mono text-slate-300">
@@ -198,11 +205,11 @@ export function AssetDetailClient({
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-semibold">Certificaciones</h2>
+        <h2 className="mb-3 text-lg font-semibold">{dict.assetCertifications}</h2>
         <ul className="space-y-2 text-sm">
           {certifications.map((c) => (
             <li key={c.kind}>
-              {c.kind} — {c.active ? "vigente" : "vencida / sin quórum"}
+              {c.kind} — {c.active ? dict.certActive : dict.certInactive}
             </li>
           ))}
         </ul>

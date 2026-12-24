@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/wallets/env", () => ({
@@ -29,5 +30,21 @@ describe("OperadorClient", () => {
     expect(screen.queryByTestId("network-banner")).not.toBeInTheDocument();
     expect(screen.queryByText(/Red incorrecta|Wrong network/i)).not.toBeInTheDocument();
     expect(screen.getByTestId("op-need-wallet")).toHaveTextContent(/MetaMask/i);
+  });
+
+  it("translates decide, transferId, and the issue footer when locale is EN", async () => {
+    const user = userEvent.setup();
+    render(
+      <Providers>
+        <OperadorClient />
+      </Providers>,
+    );
+    await user.click(screen.getByRole("button", { name: "EN" }));
+    expect(screen.getByTestId("btn-decide")).toHaveTextContent(/Decide DvP/i);
+    expect(screen.getByText(/transferId \(decide on-chain, operator role\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/issuer account in MetaMask/i)).toBeInTheDocument();
+    expect(screen.queryByText("Decidir DvP")).not.toBeInTheDocument();
+    expect(screen.queryByText(/rol operator/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Cuenta issuer/)).not.toBeInTheDocument();
   });
 });

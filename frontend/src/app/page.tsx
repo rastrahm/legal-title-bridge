@@ -46,7 +46,7 @@ export default function Home() {
 
       <dl className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
-          <dt className="text-sm text-slate-400">Red</dt>
+          <dt className="text-sm text-slate-400">{dict.homeNetwork}</dt>
           <dd className="mt-1 font-medium">
             {locale === "es" ? network.labelEs : network.labelEn}
           </dd>
@@ -65,7 +65,7 @@ export default function Home() {
           </dd>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
-          <dt className="text-sm text-slate-400">Vistas</dt>
+          <dt className="text-sm text-slate-400">{dict.homeViews}</dt>
           <dd className="mt-2 flex flex-wrap gap-2 text-sm">
             <Link className="text-cyan-300 hover:underline" href="/tour/1">
               {dict.navTour}

@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/wallets/env", () => ({
@@ -52,5 +53,19 @@ describe("Home", () => {
     expect(screen.getByTestId("home-i2")).not.toHaveTextContent(
       /Suministros cuadran|Supplies match/i,
     );
+  });
+
+  it("shows Network and Views after switching to EN", async () => {
+    const user = userEvent.setup();
+    render(
+      <Providers>
+        <Home />
+      </Providers>,
+    );
+    await user.click(screen.getByRole("button", { name: "EN" }));
+    expect(screen.getAllByText("Network").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Views").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Red")).not.toBeInTheDocument();
+    expect(screen.queryByText("Vistas")).not.toBeInTheDocument();
   });
 });

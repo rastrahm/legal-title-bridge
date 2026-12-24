@@ -85,7 +85,7 @@ export function VerificadorClient({
       return;
     }
     if (expiryUnix == null) {
-      setError("Fecha de vencimiento inválida");
+      setError(dict.invalidExpiry);
       return;
     }
     setBusy(true);
@@ -96,7 +96,7 @@ export function VerificadorClient({
         investorType: Number(investorType),
         expiry: expiryUnix,
       });
-      setStatus(`Identidad registrada — ${result.txHash}`);
+      setStatus(`${dict.identityRegistered} — ${result.txHash}`);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -112,7 +112,7 @@ export function VerificadorClient({
       return;
     }
     if (expiryUnix == null) {
-      setError("Fecha de vencimiento inválida");
+      setError(dict.invalidExpiry);
       return;
     }
     setBusy(true);
@@ -126,7 +126,7 @@ export function VerificadorClient({
         kind: Number(attestKind),
         expiry: expiryUnix,
       });
-      setStatus(`Certificación «${kindLabel}» OK — ${result.txHash}`);
+      setStatus(`${dict.attestOkPrefix} «${kindLabel}» OK — ${result.txHash}`);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

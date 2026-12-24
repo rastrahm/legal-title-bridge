@@ -25,7 +25,7 @@ import {
   sellerPrepareDvPHandoff,
   useDemoPurchasePath,
 } from "@/lib/cartera/purchase";
-import { LAB_PAYMENT_LABEL, type DemoRequest } from "@/lib/demo/store";
+import { DEMO_ASSET_ID, LAB_PAYMENT_LABEL, type DemoRequest } from "@/lib/demo/store";
 import { formatCountdown, snapshotDeadlines } from "@/lib/deadlines";
 import { t } from "@/lib/i18n";
 import { hexTimeSuffix } from "@/lib/time";
@@ -229,7 +229,11 @@ export default function CarteraVenderPage() {
                   className="rounded-xl border border-slate-800 px-4 py-3"
                   data-testid={`listing-${l.listingId}`}
                 >
-                  <p className="font-medium text-slate-50">{l.assetName}</p>
+                  <p className="font-medium text-slate-50">
+                    {l.assetId.toLowerCase() === DEMO_ASSET_ID.toLowerCase()
+                      ? dict.demoLotName
+                      : l.assetName}
+                  </p>
                   <p className="text-sm text-slate-400">
                     {l.titleAmount} · {l.priceLabel}
                   </p>
@@ -253,7 +257,9 @@ export default function CarteraVenderPage() {
           offersReceived.map((r) => {
             const snap = snapshotDeadlines(r.deadline, r.hardDeadline, now);
             const assetName =
-              demo.assets[r.assetId]?.name ?? r.assetId.slice(0, 12);
+              r.assetId.toLowerCase() === DEMO_ASSET_ID.toLowerCase()
+                ? dict.demoLotName
+                : (demo.assets[r.assetId]?.name ?? r.assetId.slice(0, 12));
             const canAccept = r.status === "Pending";
             const canCancel =
               r.status === "Pending" || r.status === "DepositDemo";
@@ -311,7 +317,7 @@ export default function CarteraVenderPage() {
                   </div>
                 </dl>
                 <p className="mt-2 text-sm text-slate-500">
-                  Countdown: {formatCountdown(snap.secondsToDeadline)}
+                  {dict.countdownLabel}: {formatCountdown(snap.secondsToDeadline)}
                 </p>
                 {canAccept || canCancel ? (
                   <div className="mt-3 flex flex-wrap gap-2">
