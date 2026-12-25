@@ -4,6 +4,18 @@ Puente Ethereum ↔ Solana para títulos legales (vino en depósito fiscal, v1).
 
 Demo público de laboratorio: [https://demo.rastrahm.site](https://demo.rastrahm.site) — solo Sepolia + Solana Devnet. No es mainnet, no es producción y no es un activo legal real.
 
+Rutas del demo publicado:
+
+- Inicio: [https://demo.rastrahm.site/](https://demo.rastrahm.site/)
+- Recorrido: [https://demo.rastrahm.site/tour](https://demo.rastrahm.site/tour) · [1](https://demo.rastrahm.site/tour/1) · [2](https://demo.rastrahm.site/tour/2) · [3](https://demo.rastrahm.site/tour/3) · [4](https://demo.rastrahm.site/tour/4) · [5](https://demo.rastrahm.site/tour/5) · [6](https://demo.rastrahm.site/tour/6) · [7](https://demo.rastrahm.site/tour/7) · [8](https://demo.rastrahm.site/tour/8)
+- Explorador: [https://demo.rastrahm.site/activos](https://demo.rastrahm.site/activos)
+- Lote demo: [https://demo.rastrahm.site/activos/0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa](https://demo.rastrahm.site/activos/0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+- Comprador: [https://demo.rastrahm.site/comprador](https://demo.rastrahm.site/comprador)
+- Cartera: [https://demo.rastrahm.site/cartera](https://demo.rastrahm.site/cartera) · [comprar](https://demo.rastrahm.site/cartera/comprar) · [vender](https://demo.rastrahm.site/cartera/vender) · [firmar](https://demo.rastrahm.site/cartera/firmar)
+- Operador: [https://demo.rastrahm.site/operador](https://demo.rastrahm.site/operador)
+- Verificador: [https://demo.rastrahm.site/verificador](https://demo.rastrahm.site/verificador)
+- Puente: [https://demo.rastrahm.site/puente](https://demo.rastrahm.site/puente)
+
 ## Estado (v1 lab · 2026-11-23)
 
 | Fase | Estado |

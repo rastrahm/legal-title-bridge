@@ -4,6 +4,18 @@ Ethereum ↔ Solana legal-title bridge (bonded wine lot, v1 lab). Target testnet
 
 Public lab demo: [https://demo.rastrahm.site](https://demo.rastrahm.site) — laboratory on Sepolia + Solana Devnet only. Not mainnet, not production, not a real legal asset.
 
+Published demo routes:
+
+- Home: [https://demo.rastrahm.site/](https://demo.rastrahm.site/)
+- Tour: [https://demo.rastrahm.site/tour](https://demo.rastrahm.site/tour) · [1](https://demo.rastrahm.site/tour/1) · [2](https://demo.rastrahm.site/tour/2) · [3](https://demo.rastrahm.site/tour/3) · [4](https://demo.rastrahm.site/tour/4) · [5](https://demo.rastrahm.site/tour/5) · [6](https://demo.rastrahm.site/tour/6) · [7](https://demo.rastrahm.site/tour/7) · [8](https://demo.rastrahm.site/tour/8)
+- Explorer: [https://demo.rastrahm.site/activos](https://demo.rastrahm.site/activos)
+- Demo lot: [https://demo.rastrahm.site/activos/0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa](https://demo.rastrahm.site/activos/0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+- Buyer: [https://demo.rastrahm.site/comprador](https://demo.rastrahm.site/comprador)
+- Wallet: [https://demo.rastrahm.site/cartera](https://demo.rastrahm.site/cartera) · [buy](https://demo.rastrahm.site/cartera/comprar) · [sell](https://demo.rastrahm.site/cartera/vender) · [sign](https://demo.rastrahm.site/cartera/firmar)
+- Operator: [https://demo.rastrahm.site/operador](https://demo.rastrahm.site/operador)
+- Verifier: [https://demo.rastrahm.site/verificador](https://demo.rastrahm.site/verificador)
+- Bridge: [https://demo.rastrahm.site/puente](https://demo.rastrahm.site/puente)
+
 **Status (2026-11-23):** BOOT→**SOLV** closed · `make check` green · Sepolia + Solana Devnet evidence.
 
 ## Quickstart
