@@ -15,10 +15,13 @@ import {
 } from "@/lib/cartera/demo-store";
 import {
   asErrorMessage,
+  buyerDisplayName,
   filterOffersReceived,
   filterSellerListings,
   isSolWalletReady,
+  offerAmountLabel,
   offerStatusLabel,
+  offerStatusLabels,
 } from "@/lib/cartera/helpers";
 import {
   canOnchainAcceptOffer,
@@ -29,6 +32,7 @@ import { DEMO_ASSET_ID, LAB_PAYMENT_LABEL, type DemoRequest } from "@/lib/demo/s
 import { formatCountdown, snapshotDeadlines } from "@/lib/deadlines";
 import { t } from "@/lib/i18n";
 import { hexTimeSuffix } from "@/lib/time";
+import { isE2eLab } from "@/lib/wallets/env";
 
 /**
  * Seller workspace — publish a lot and review offers received.
@@ -71,12 +75,7 @@ export default function CarteraVenderPage() {
   }
 
   function statusLabel(r: DemoRequest): string {
-    return offerStatusLabel(r, {
-      rejectCertExpired: dict.rejectCertExpired,
-      rejectNotVerified: dict.rejectNotVerified,
-      buyStatusDeposit: dict.buyStatusDeposit,
-      offerPending: dict.offerPending,
-    });
+    return offerStatusLabel(r, offerStatusLabels(dict));
   }
 
   async function acceptOffer(r: DemoRequest) {
@@ -202,15 +201,17 @@ export default function CarteraVenderPage() {
           >
             {dict.btnSell}
           </button>
-          <button
-            type="button"
-            className="rounded-full border border-slate-600 px-3 py-2 text-xs disabled:opacity-40"
-            data-testid="btn-retry-price"
-            disabled={!walletReady}
-            onClick={() => publishListing("9")}
-          >
-            {dict.btnSell} · 9
-          </button>
+          {isE2eLab() ? (
+            <button
+              type="button"
+              className="rounded-full border border-slate-600 px-3 py-2 text-xs disabled:opacity-40"
+              data-testid="btn-retry-price"
+              disabled={!walletReady}
+              onClick={() => publishListing("9")}
+            >
+              {dict.btnSell} · 9
+            </button>
+          ) : null}
         </div>
       </section>
 
@@ -235,7 +236,7 @@ export default function CarteraVenderPage() {
                       : l.assetName}
                   </p>
                   <p className="text-sm text-slate-400">
-                    {l.titleAmount} · {l.priceLabel}
+                    {l.titleAmount} {dict.listingUnits} · {l.priceLabel}
                   </p>
                 </li>
               ))}
@@ -293,10 +294,10 @@ export default function CarteraVenderPage() {
                       {dict.requestBuyer}:{" "}
                     </dt>
                     <dd
-                      className="inline font-mono text-xs"
+                      className="inline break-all font-mono text-xs"
                       data-testid={`request-buyer-${r.transferId}`}
                     >
-                      {r.buyer}
+                      {buyerDisplayName(r.buyer, dict)}
                     </dd>
                   </div>
                   <div>
@@ -307,7 +308,7 @@ export default function CarteraVenderPage() {
                       className="inline"
                       data-testid={`request-amount-${r.transferId}`}
                     >
-                      {r.priceLabel ?? r.amount}
+                      {offerAmountLabel(r, dict)}
                     </dd>
                   </div>
                   <div className="hidden">

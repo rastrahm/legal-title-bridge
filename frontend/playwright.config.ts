@@ -12,7 +12,13 @@ export default defineConfig({
     baseURL,
     trace: "on-first-retry",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  // Existing suites assert Spanish copy first; locale detection is covered separately.
+  projects: [
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"], locale: "es-ES" },
+    },
+  ],
   webServer: {
     command: `npx next dev --port ${PORT}`,
     url: baseURL,

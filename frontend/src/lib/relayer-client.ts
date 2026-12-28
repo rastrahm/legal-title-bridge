@@ -13,6 +13,7 @@ const ReconcileSchema = z
     ethIssued: z.string().optional(),
     solIssued: z.string().optional(),
     solSupply: z.string().optional(),
+    readAt: z.string().optional(),
   })
   .passthrough();
 
@@ -35,6 +36,8 @@ export interface RelayerStatus {
   ethCirculating: string | null;
   solIssued: string | null;
   messageCount: number;
+  /** ISO-8601 time of the relayer snapshot, when published. */
+  readAt?: string | null;
 }
 
 function informedSupply(value: string | undefined): string | null {
@@ -63,6 +66,10 @@ function parseRelayerStatus(raw: z.infer<typeof StatusSchema>): RelayerStatus {
     ethCirculating: informedI2 ? ethRaw : null,
     solIssued: informedI2 ? solRaw : null,
     messageCount: raw.messageCount ?? 0,
+    readAt:
+      informedI2 && reconcile?.readAt && !Number.isNaN(Date.parse(reconcile.readAt))
+        ? new Date(reconcile.readAt).toISOString()
+        : null,
   };
 }
 

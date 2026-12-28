@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ContextualHelp } from "@/components/ContextualHelp";
+import { LabRoleNotice } from "@/components/LabRoleNotice";
 import { useApp } from "@/components/Providers";
 import { useConnectWallets } from "@/hooks/useConnectWallets";
 import { resolveAddresses } from "@/lib/addresses";
@@ -99,6 +100,7 @@ export default function CompradorPage() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
       <h1 className="text-3xl font-bold">{dict.buyerTitle}</h1>
+      <LabRoleNotice>{dict.labRoleBuyer}</LabRoleNotice>
       <ContextualHelp screen="comprador" />
       <p className="max-w-2xl text-sm leading-6 text-slate-400">{dict.buyerLead}</p>
 
@@ -115,11 +117,14 @@ export default function CompradorPage() {
         >
           {dict.connectSol}
         </button>
-        <p className="font-mono text-sm text-slate-400" data-testid="sol-address">
+        <p
+          className="break-all font-mono text-sm text-slate-400"
+          data-testid="sol-address"
+        >
           {solAddress ?? "—"}
         </p>
         {connectError ? (
-          <p role="alert" className="text-sm text-rose-300">
+          <p role="alert" className="break-words text-sm text-rose-300">
             {connectError}
           </p>
         ) : null}
@@ -156,7 +161,7 @@ export default function CompradorPage() {
           </Link>
         </div>
         {copyNotice ? (
-          <p role="status" className="text-sm text-emerald-300">
+          <p role="status" className="break-all text-sm text-emerald-300">
             {copyNotice}
           </p>
         ) : null}

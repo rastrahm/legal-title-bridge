@@ -40,13 +40,13 @@ describe("AssetDetailClient", () => {
     );
 
     expect(await screen.findByTestId("asset-onchain-state")).toHaveTextContent(
-      /circulating 5000/,
+      "On-chain: Activo · certificado · circulante 5000",
     );
     expect(screen.getByText(/0xbbbb/i)).toHaveTextContent("5000");
     expect(screen.queryByText(/0x1111/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/example\.com/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/registry — vencida/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/existence\+registral — vigente/i)).toBeInTheDocument();
+    expect(screen.getByText("Existencia y estado registral — vigente")).toBeInTheDocument();
   });
 
   it("translates the lot sheet when locale is EN", async () => {
@@ -64,11 +64,14 @@ describe("AssetDetailClient", () => {
     expect(screen.getByTestId("asset-onchain-state")).toHaveTextContent(
       /certified/i,
     );
+    expect(screen.getByTestId("asset-onchain-state")).toHaveTextContent(
+      "On-chain: Active · certified · circulating 5000",
+    );
     expect(screen.getByRole("heading", { name: /Holders/i })).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /Certifications/i }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/existence\+registral — active/i)).toBeInTheDocument();
+    expect(screen.getByText("Existence and registry status — active")).toBeInTheDocument();
     expect(screen.queryByText(/Lote de laboratorio/)).not.toBeInTheDocument();
     expect(screen.queryByText(/certificado/)).not.toBeInTheDocument();
     expect(screen.queryByText("Titulares")).not.toBeInTheDocument();

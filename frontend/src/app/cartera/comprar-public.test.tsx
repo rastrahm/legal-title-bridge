@@ -27,7 +27,7 @@ describe("public cartera visitor state", () => {
       </Providers>,
     );
     expect(screen.getByTestId("product-listing-lab-rioja")).toBeInTheDocument();
-    expect(screen.getByText(/Ejemplo lab|Lab example/i)).toBeInTheDocument();
+    expect(screen.getByText(/Ejemplo de laboratorio|Lab example/i)).toBeInTheDocument();
     expect(screen.queryByText(/No hay lotes publicados|No lots listed/i)).not.toBeInTheDocument();
   });
 
@@ -39,7 +39,7 @@ describe("public cartera visitor state", () => {
     );
     expect(screen.getByTestId("lab-examples-offers")).toBeInTheDocument();
     expect(screen.getByTestId("request-0xcert-expired")).toHaveTextContent(
-      /Ejemplo lab|Lab example/i,
+      /Ejemplo de laboratorio|Lab example/i,
     );
     expect(screen.getByTestId("lab-examples-offers")).toHaveTextContent(
       /no son el estado actual|not the current/i,

@@ -5,6 +5,7 @@
 
 import { isSolanaPubkey } from "@/lib/cartera/purchase";
 import type { DemoListing, DemoRequest } from "@/lib/demo/store";
+import type { Dictionary } from "@/lib/i18n";
 
 /** Phantom connected and can sign on Solana. */
 export function isSolWalletReady(
@@ -84,6 +85,7 @@ export interface OfferStatusLabels {
   rejectNotVerified: string;
   buyStatusDeposit: string;
   offerPending: string;
+  statuses?: Partial<Record<DemoRequest["status"], string>>;
 }
 
 /** Human status line for an offer card. */
@@ -94,6 +96,37 @@ export function offerStatusLabel(
   if (r.rejectReason === "CERTIFICATION_EXPIRED") return labels.rejectCertExpired;
   if (r.rejectReason === "NOT_VERIFIED") return labels.rejectNotVerified;
   if (r.status === "DepositDemo") return labels.buyStatusDeposit;
-  if (r.rejectReason) return `${r.status} — ${r.rejectReason}`;
-  return r.status === "Pending" ? labels.offerPending : r.status;
+  const status =
+    r.status === "Pending"
+      ? labels.offerPending
+      : (labels.statuses?.[r.status] ?? r.status);
+  if (r.rejectReason) return `${status} — ${r.rejectReason}`;
+  return status;
+}
+
+/** Build the full set of offer status labels from the dictionary. */
+export function offerStatusLabels(dict: Dictionary): OfferStatusLabels {
+  return {
+    rejectCertExpired: dict.rejectCertExpired,
+    rejectNotVerified: dict.rejectNotVerified,
+    buyStatusDeposit: dict.buyStatusDeposit,
+    offerPending: dict.offerPending,
+    statuses: {
+      Approved: dict.offerApproved,
+      Rejected: dict.offerRejected,
+      Expired: dict.offerExpired,
+      Refunded: dict.offerRefunded,
+    },
+  };
+}
+
+/** Display name for a buyer; the lab fixture buyer gets a readable label. */
+export function buyerDisplayName(buyer: string, dict: Dictionary): string {
+  return buyer === "buyer-sol" ? dict.exampleBuyer : buyer;
+}
+
+/** Amount / price line that always carries a unit. */
+export function offerAmountLabel(r: DemoRequest, dict: Dictionary): string {
+  const units = `${r.amount} ${dict.listingUnits}`;
+  return r.priceLabel ? `${units} · ${r.priceLabel}` : units;
 }

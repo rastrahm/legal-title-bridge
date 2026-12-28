@@ -2,6 +2,7 @@
 
 import { useApp } from "@/components/Providers";
 import { t } from "@/lib/i18n";
+import { localizeRuntimeMessage } from "@/lib/runtime-messages";
 
 export interface LocaleErrorScreenProps {
   error: Error & { digest?: string };
@@ -17,7 +18,9 @@ export function LocaleErrorScreen({ error, reset }: LocaleErrorScreenProps) {
   return (
     <main className="flex min-h-[50vh] flex-col items-center justify-center gap-4 px-6 text-center">
       <h1 className="text-2xl font-bold">{dict.errorTitle}</h1>
-      <p className="text-sm text-slate-400">{error.message}</p>
+      <p className="max-w-xl break-words text-sm text-slate-400">
+        {localizeRuntimeMessage(error.message, locale)}
+      </p>
       <button
         type="button"
         className="rounded-full bg-cyan-300 px-4 py-2 font-semibold text-slate-950"

@@ -56,7 +56,12 @@ export default function ActivosIndexPage() {
     const id = a.assetId.toLowerCase();
     byId.set(id, {
       assetId: id,
-      name: id === DEMO_ASSET_ID.toLowerCase() ? dict.demoLotName : a.name,
+      name:
+        id === DEMO_ASSET_ID.toLowerCase()
+          ? dict.demoLotName
+          : a.name.startsWith("Lote 0x")
+            ? `${dict.lotFallback} ${id.slice(0, 10)}…`
+            : a.name,
       source: "demo",
     });
   }
@@ -88,16 +93,27 @@ export default function ActivosIndexPage() {
       ) : null}
       <ul className="mt-8 space-y-3" data-testid="activos-list">
         {assets.map((a) => (
-          <li key={a.assetId}>
+          <li key={a.assetId} className="min-w-0">
             <Link
-              className="block rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-3 hover:border-cyan-700"
+              className="block min-w-0 rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-3 hover:border-cyan-700"
               href={`/activos/${a.assetId}`}
             >
-              <span className="font-medium text-slate-50">{a.name}</span>
-              <span className="ml-2 text-xs text-slate-500">
-                {a.source === "onchain" ? "on-chain" : "demo"}
+              <span className="flex min-w-0 flex-wrap items-center gap-3">
+                <span className="min-w-0 break-words font-medium text-slate-50">
+                  {a.name}
+                </span>
+                <span
+                  className={`rounded-full border px-2 py-0.5 text-[0.7rem] font-medium uppercase tracking-wide ${
+                    a.source === "onchain"
+                      ? "border-cyan-800 text-cyan-300"
+                      : "border-slate-700 text-slate-400"
+                  }`}
+                  data-testid="asset-source"
+                >
+                  {a.source === "onchain" ? dict.sourceOnchain : dict.sourceDemo}
+                </span>
               </span>
-              <span className="mt-1 block font-mono text-xs text-slate-500">
+              <span className="mt-1 block min-w-0 break-all font-mono text-xs text-slate-500">
                 {a.assetId}
               </span>
             </Link>

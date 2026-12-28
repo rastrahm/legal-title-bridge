@@ -21,6 +21,8 @@ describe("TourClient", () => {
     expect(screen.getByTestId("tour-explain")).toHaveTextContent(/Paso 1 de 8/i);
     expect(screen.getByTestId("network-panel")).toBeInTheDocument();
     expect(screen.getByTestId("tour-next")).toBeInTheDocument();
+    expect(screen.getByText("Lote de demostración")).toBeInTheDocument();
+    expect(screen.getByText("Lote Rioja 2019")).toBeInTheDocument();
   });
 
   it("shows live-or-demo I2 on step 5", () => {

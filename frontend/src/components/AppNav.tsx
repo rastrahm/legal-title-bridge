@@ -34,7 +34,7 @@ export function AppNav({ dict, locale, onLocaleChange }: AppNavProps) {
         >
           {dict.brand}
         </Link>
-        <nav aria-label="Primary" className="flex flex-wrap gap-3 text-sm">
+        <nav aria-label={dict.ariaPrimary} className="flex flex-wrap gap-3 text-sm">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -45,7 +45,7 @@ export function AppNav({ dict, locale, onLocaleChange }: AppNavProps) {
             </Link>
           ))}
         </nav>
-        <div className="flex gap-2" role="group" aria-label="Locale">
+        <div className="flex gap-2" role="group" aria-label={dict.ariaLocale}>
           <button
             type="button"
             className={`rounded px-2 py-1 text-xs ${locale === "es" ? "bg-cyan-300 text-slate-950" : "text-slate-400"}`}

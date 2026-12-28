@@ -5,6 +5,7 @@ import type { TransactionRequest } from "ethers";
 
 import { ConfirmTxPanel } from "@/components/ConfirmTxPanel";
 import { ContextualHelp } from "@/components/ContextualHelp";
+import { LabRoleNotice } from "@/components/LabRoleNotice";
 import { NetworkBanner } from "@/components/NetworkBanner";
 import { useApp } from "@/components/Providers";
 import { resolveAddresses } from "@/lib/addresses";
@@ -17,6 +18,7 @@ import {
   canReconcile,
 } from "@/lib/roles";
 import { t } from "@/lib/i18n";
+import { localizeRuntimeMessage } from "@/lib/runtime-messages";
 import { formatRegistryError } from "@/lib/contracts/registry-errors";
 import {
   createAssetAndIssueOnChain,
@@ -278,12 +280,16 @@ export function OperadorClient({
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
+    <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 space-y-8 px-6 py-10">
       <NetworkBanner
-        visible={Boolean(ethAddress) && !guard.ethOk}
+        visible={
+          (Boolean(ethAddress) || (isE2eLab() && e2eChain != null)) &&
+          !guard.ethOk
+        }
         message={dict.networkMismatch}
       />
       <h1 className="text-3xl font-bold">{dict.navOperator}</h1>
+      <LabRoleNotice>{dict.labRoleOperator}</LabRoleNotice>
       <ContextualHelp screen="operador" />
 
       <button
@@ -298,11 +304,11 @@ export function OperadorClient({
         {dict.connectEth}
       </button>
       {connectError ? (
-        <p role="alert" className="text-sm text-rose-300" data-testid="connect-eth-error">
+        <p role="alert" className="break-words text-sm text-rose-300" data-testid="connect-eth-error">
           {connectError}
         </p>
       ) : null}
-      <p className="text-sm text-slate-400" data-testid="eth-address">
+      <p className="break-all text-sm text-slate-400" data-testid="eth-address">
         {ethAddress ?? "—"}
       </p>
       {!ethAddress ? (
@@ -311,33 +317,35 @@ export function OperadorClient({
         </p>
       ) : null}
 
-      <button
-        type="button"
-        className="rounded-full border border-slate-700 px-3 py-1 text-xs"
-        data-testid="btn-strip-roles"
-        onClick={() =>
-          setRoles({
-            issuer: false,
-            operator: false,
-            courtExecutor: false,
-            guardian: false,
-            verifier: false,
-            attestor: false,
-          })
-        }
-      >
-        {dict.stripRolesLab}
-      </button>
+      {isE2eLab() ? (
+        <button
+          type="button"
+          className="rounded-full border border-slate-700 px-3 py-1 text-xs"
+          data-testid="btn-strip-roles"
+          onClick={() =>
+            setRoles({
+              issuer: false,
+              operator: false,
+              courtExecutor: false,
+              guardian: false,
+              verifier: false,
+              attestor: false,
+            })
+          }
+        >
+          {dict.stripRolesLab}
+        </button>
+      ) : null}
 
       {notice ? (
-        <p role="status" className="text-sm text-amber-200" data-testid="op-notice">
-          {notice}
+        <p role="status" className="break-words text-sm text-amber-200" data-testid="op-notice">
+          {localizeRuntimeMessage(notice, locale)}
         </p>
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-sm sm:col-span-2" htmlFor="form-asset">
-          Asset id (bytes32)
+          {dict.fieldOpAssetId}
           <input
             id="form-asset"
             className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs"
@@ -357,7 +365,7 @@ export function OperadorClient({
           />
         </label>
         <label className="text-sm" htmlFor="form-to">
-          {dict.formRecipient} (bytes32 holder)
+          {dict.formRecipient}
           <input
             id="form-to"
             className="mt-1 w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs"
@@ -532,7 +540,7 @@ export function OperadorClient({
           hint={dict.confirmHint}
           decoded={decoded}
           simulationOk={labSimOk}
-          simulationError={simErr}
+          simulationError={simErr ? localizeRuntimeMessage(simErr, locale) : simErr}
           disabled={!canSignEth}
           confirmLabel={dict.btnSign}
           simOkLabel={dict.simOk}

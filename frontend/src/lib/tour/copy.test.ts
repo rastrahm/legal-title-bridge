@@ -26,4 +26,14 @@ describe("getTourStepCopy", () => {
     expect(es.fact).toMatch(/verde|rojo/i);
     expect(en.fact).toMatch(/green|red/i);
   });
+
+  it("uses plain Spanish prose and no internal codes", () => {
+    for (const meta of TOUR_STEPS) {
+      const id = meta.id as TourStepId;
+      const es = Object.values(getTourStepCopy(id, "es")).join(" ");
+      const en = Object.values(getTourStepCopy(id, "en")).join(" ");
+      expect(es).not.toMatch(/\b(issuer|holder|supply|tx|explorer|submit|wallets|lab)\b/);
+      expect(es + en).not.toMatch(/\b(D2|D6|D14|W4|C1|C2|P1|I7)\b/);
+    }
+  });
 });

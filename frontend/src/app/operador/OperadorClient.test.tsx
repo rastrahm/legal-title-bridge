@@ -30,6 +30,8 @@ describe("OperadorClient", () => {
     expect(screen.queryByTestId("network-banner")).not.toBeInTheDocument();
     expect(screen.queryByText(/Red incorrecta|Wrong network/i)).not.toBeInTheDocument();
     expect(screen.getByTestId("op-need-wallet")).toHaveTextContent(/MetaMask/i);
+    expect(screen.queryByTestId("btn-strip-roles")).not.toBeInTheDocument();
+    expect(screen.getByTestId("lab-role-notice")).toBeInTheDocument();
   });
 
   it("translates decide, transferId, and the issue footer when locale is EN", async () => {

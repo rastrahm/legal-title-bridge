@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/wallets/env", () => ({
@@ -76,8 +76,10 @@ describe("PuenteClient live relayer status", () => {
       </Providers>,
     );
 
-    expect(await screen.findByTestId("relayer-status")).toHaveTextContent(
-      /no informa un cuadre|no I2 snapshot/i,
+    await waitFor(() =>
+      expect(screen.getByTestId("relayer-status")).toHaveTextContent(
+        /no publica un cuadre|publishes no supply reconciliation/i,
+      ),
     );
     expect(screen.getByTestId("relayer-status")).not.toHaveTextContent(
       /I2=false/,
@@ -86,5 +88,28 @@ describe("PuenteClient live relayer status", () => {
     expect(screen.getByTestId("relayer-status")).not.toHaveTextContent(
       /Relayer no disponible|Relayer unavailable/,
     );
+  });
+
+  it("describes a relayer snapshot in readable words", async () => {
+    const { fetchRelayerStatus } = await import("@/lib/relayer-client");
+    vi.mocked(fetchRelayerStatus).mockResolvedValueOnce({
+      i2Ok: true,
+      ethCirculating: "5000",
+      solIssued: "5000",
+      messageCount: 0,
+      informedI2: true,
+      readAt: "2026-12-28T12:00:00.000Z",
+    });
+    render(
+      <Providers>
+        <PuenteClient />
+      </Providers>,
+    );
+    const status = await screen.findByText(/Ethereum: 5000 · Solana: 5000/);
+    expect(status).toBeInTheDocument();
+    const box = screen.getByTestId("relayer-status");
+    expect(box).toHaveTextContent("2026-12-28 12:00:00 UTC");
+    expect(box).toHaveTextContent(/Mensajes informados: 0|Reported messages: 0/);
+    expect(box).not.toHaveTextContent(/msgs=|eth=|sol=/);
   });
 });

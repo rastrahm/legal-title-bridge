@@ -242,10 +242,10 @@ test.describe("QA scripts 1–10", () => {
   }) => {
     await page.goto("/operador");
     await waitForAppHooks(page);
-    await page.getByRole("group", { name: "Locale" }).getByRole("button", { name: "EN" }).click();
+    await page.getByRole("group", { name: "Idioma" }).getByRole("button", { name: "EN" }).click();
     await expect(page.getByRole("heading", { name: "Operator" })).toBeVisible();
     await expect(page.getByTestId("btn-issue")).toHaveText("Issue");
-    await page.getByRole("group", { name: "Locale" }).getByRole("button", { name: "ES" }).click();
+    await page.getByRole("group", { name: "Language" }).getByRole("button", { name: "ES" }).click();
     await expect(page.getByRole("heading", { name: "Operador" })).toBeVisible();
     await expect(page.getByTestId("btn-issue")).toHaveText("Emitir");
   });

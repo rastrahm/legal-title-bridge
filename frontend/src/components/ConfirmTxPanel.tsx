@@ -1,5 +1,7 @@
 "use client";
 
+import { useOptionalLocale } from "@/components/Providers";
+import { t, type Dictionary } from "@/lib/i18n";
 import type { DecodedTxView } from "@/lib/tx/decode";
 
 export interface ConfirmTxPanelProps {
@@ -15,6 +17,22 @@ export interface ConfirmTxPanelProps {
   onConfirm: () => void;
 }
 
+function argLabel(dict: Dictionary, key: string): string {
+  const labels: Record<string, string> = {
+    assetId: dict.argAssetId,
+    amount: dict.argAmount,
+    toHolder: dict.argHolder,
+    from: dict.argFrom,
+    to: dict.argTo,
+    transferId: dict.argTransferId,
+    resolutionHash: dict.argResolution,
+    pendingTransferId: dict.argPendingTransfer,
+    data: dict.argData,
+  };
+  const label = labels[key];
+  return label ? `${label} (${key})` : key;
+}
+
 /**
  * W4 confirmation surface built from decoded transaction + simulation result.
  */
@@ -25,45 +43,54 @@ export function ConfirmTxPanel({
   simulationOk,
   simulationError,
   disabled,
-  confirmLabel = "Firmar",
-  simOkLabel = "Simulation OK",
-  simFailLabel = "Simulation failed",
+  confirmLabel,
+  simOkLabel,
+  simFailLabel,
   onConfirm,
 }: ConfirmTxPanelProps) {
+  const dict = t(useOptionalLocale());
   return (
     <section
       aria-label={title}
-      className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5"
+      className="min-w-0 space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-5"
     >
       <h2 className="text-lg font-semibold text-slate-50">{title}</h2>
       <p className="text-sm text-slate-400">{hint}</p>
       <dl className="grid gap-2 text-sm text-slate-200">
-        <div>
-          <dt className="text-slate-500">to</dt>
-          <dd data-testid="confirm-to">{decoded.to}</dd>
+        <div className="min-w-0">
+          <dt className="text-slate-500">{dict.confirmTo}</dt>
+          <dd className="break-all" data-testid="confirm-to">
+            {decoded.to}
+          </dd>
         </div>
-        <div>
-          <dt className="text-slate-500">function</dt>
-          <dd data-testid="confirm-fn">{decoded.functionName}</dd>
+        <div className="min-w-0">
+          <dt className="text-slate-500">{dict.confirmFunction}</dt>
+          <dd className="break-all" data-testid="confirm-fn">
+            {decoded.functionName}
+          </dd>
         </div>
-        <div>
-          <dt className="text-slate-500">value</dt>
-          <dd data-testid="confirm-value">{decoded.value}</dd>
+        <div className="min-w-0">
+          <dt className="text-slate-500">{dict.confirmValue}</dt>
+          <dd className="break-all" data-testid="confirm-value">
+            {decoded.value}
+          </dd>
         </div>
         {Object.entries(decoded.args).map(([k, v]) => (
-          <div key={k}>
-            <dt className="text-slate-500">{k}</dt>
-            <dd data-testid={`confirm-arg-${k}`}>{v}</dd>
+          <div key={k} className="min-w-0">
+            <dt className="text-slate-500">{argLabel(dict, k)}</dt>
+            <dd className="break-all" data-testid={`confirm-arg-${k}`}>
+              {v}
+            </dd>
           </div>
         ))}
       </dl>
       {simulationOk === false ? (
-        <p role="alert" className="text-sm text-rose-300">
-          {simulationError ?? simFailLabel}
+        <p role="alert" className="break-words text-sm text-rose-300">
+          {simulationError ?? simFailLabel ?? dict.simFail}
         </p>
       ) : null}
       {simulationOk === true ? (
-        <p className="text-sm text-emerald-300">{simOkLabel}</p>
+        <p className="text-sm text-emerald-300">{simOkLabel ?? dict.simOk}</p>
       ) : null}
       <button
         type="button"
@@ -72,7 +99,7 @@ export function ConfirmTxPanel({
         disabled={disabled || simulationOk === false}
         onClick={onConfirm}
       >
-        {confirmLabel}
+        {confirmLabel ?? dict.btnSign}
       </button>
     </section>
   );

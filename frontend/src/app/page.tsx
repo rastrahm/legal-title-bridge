@@ -33,6 +33,9 @@ export default function Home() {
           {dict.brand}
         </h1>
         <p className="max-w-2xl text-lg leading-8 text-slate-300">{dict.homeLead}</p>
+        <p className="max-w-2xl leading-7 text-slate-300" data-testid="home-case">
+          {dict.homeCase}
+        </p>
         <p className="text-sm text-amber-200/90">{dict.labNotice}</p>
         <Link
           className="inline-flex rounded-full bg-cyan-300 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-200"
@@ -52,7 +55,7 @@ export default function Home() {
           </dd>
         </div>
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-5">
-          <dt className="text-sm text-slate-400">I2</dt>
+          <dt className="text-sm text-slate-400">{dict.i2Label}</dt>
           <dd
             className={`mt-1 font-medium ${i2Class}`}
             data-testid="home-i2"
@@ -60,7 +63,7 @@ export default function Home() {
             {i2.liveErr
               ? dict.i2ReadFailed
               : i2.suppliesReady
-                ? `Eth ${i2.ethCirculating} / Sol ${i2.solIssued} — ${i2.i2Ok ? dict.i2Ok : dict.i2Bad}`
+                ? `Eth ${i2.ethCirculating} / Sol ${i2.solIssued} — ${i2.i2Ok ? dict.i2ShortOk : dict.i2ShortBad}`
                 : dict.tourI2Loading}
           </dd>
         </div>

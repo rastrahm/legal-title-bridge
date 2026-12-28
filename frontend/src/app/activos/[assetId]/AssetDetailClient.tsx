@@ -6,6 +6,8 @@ import { ContextualHelp } from "@/components/ContextualHelp";
 import { LedgerChainView } from "@/components/LedgerChainView";
 import { useApp } from "@/components/Providers";
 import { resolveAddresses } from "@/lib/addresses";
+import { assetStateLabel, certificationLabel } from "@/lib/asset-labels";
+import { getActiveNetwork } from "@/lib/config/network";
 import {
   readOnChainAssetDetail,
   type OnChainAssetDetail,
@@ -15,6 +17,7 @@ import { t } from "@/lib/i18n";
 import type { AssetId } from "@/lib/asset-id";
 import { DEMO_ASSET_ID } from "@/lib/demo/store";
 import type { LedgerEntry } from "@/lib/ledger";
+import { evidenceAddressUrl } from "@/lib/tour/evidence";
 import { isE2eLab } from "@/lib/wallets/env";
 
 export interface AssetDetailClientProps {
@@ -84,20 +87,25 @@ export function AssetDetailClient({
     ? '<img src=x onerror="window.__xss=1">'
     : idKey === DEMO_ASSET_ID.toLowerCase()
       ? dict.demoLotName
-      : (demoAsset?.name ??
-        (chain ? `${dict.lotFallback} ${idKey.slice(0, 10)}…` : ""));
+      : demoAsset && !demoAsset.name.startsWith("Lote 0x")
+        ? demoAsset.name
+        : demoAsset || chain
+          ? `${dict.lotFallback} ${idKey.slice(0, 10)}…`
+          : "";
 
+  const liveExplorer = !isE2eLab();
   const entries: LedgerEntry[] = useMemo(() => {
-    const base = chain?.entries?.length
-      ? chain.entries
-      : (demoAsset?.entries ?? []);
+    const base = liveExplorer
+      ? (chain?.entries ?? [])
+      : chain?.entries?.length
+        ? chain.entries
+        : (demoAsset?.entries ?? []);
     if (!e2eBreakLedger) return base;
     return base.map((e, i) =>
       i === 1 ? { ...e, entryHash: `0xdead${e.entryHash.slice(6)}` } : e,
     );
-  }, [demoAsset, chain, e2eBreakLedger]);
+  }, [demoAsset, chain, e2eBreakLedger, liveExplorer]);
 
-  const liveExplorer = !isE2eLab();
   const holders = liveExplorer
     ? (chain?.holders ?? [])
     : chain?.holders?.length
@@ -128,10 +136,17 @@ export function AssetDetailClient({
   const description =
     idKey === DEMO_ASSET_ID.toLowerCase()
       ? dict.demoLotDescription
-      : (demoAsset?.description ??
-        (chain
-          ? `${chain.state} · circulating ${chain.circulating} · issued ${chain.totalIssued}`
-          : ""));
+      : demoAsset?.description === "Creado on-chain (Sepolia)"
+        ? dict.createdOnchain
+        : (demoAsset?.description ??
+          (chain
+            ? `${assetStateLabel(dict, chain.state)} · ${dict.assetCirculating} ${chain.circulating} · ${dict.assetIssued} ${chain.totalIssued}`
+            : ""));
+
+  const endpointHref =
+    getActiveNetwork().networkId === "sepolia-devnet"
+      ? evidenceAddressUrl("sepolia", configured.bridgeEndpoint)
+      : null;
 
   const safeDescLink = useMemo(() => {
     if (!demoAsset) return null;
@@ -153,18 +168,18 @@ export function AssetDetailClient({
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold" data-testid="asset-name">
+    <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 space-y-8 px-6 py-10">
+      <header className="min-w-0 space-y-2">
+        <h1 className="break-words text-3xl font-bold" data-testid="asset-name">
           {loading && !demoAsset ? dict.assetLoading : displayName}
         </h1>
-        <p className="font-mono text-xs text-slate-500">{assetId}</p>
-        <p data-testid="asset-description">{description}</p>
+        <p className="min-w-0 break-all font-mono text-xs text-slate-500">{assetId}</p>
+        <p className="break-words" data-testid="asset-description">{description}</p>
         {safeDescLink ? (
           <a
-            className="text-sm text-cyan-300 underline"
+            className="block break-all text-sm text-cyan-300 underline"
             href={safeDescLink}
-            rel="noreferrer"
+            rel="noopener noreferrer"
             target="_blank"
           >
             {safeDescLink}
@@ -172,11 +187,11 @@ export function AssetDetailClient({
         ) : null}
         {chain ? (
           <p className="text-xs text-emerald-300" data-testid="asset-onchain-state">
-            On-chain: {chain.state}
+            {dict.assetOnchain}: {assetStateLabel(dict, chain.state)}
             {chain.certified
               ? ` · ${dict.assetCertified}`
               : ` · ${dict.assetUncertified}`}
-            {" · "}circulating {chain.circulating}
+            {" · "}{dict.assetCirculating} {chain.circulating}
           </p>
         ) : null}
         {chainErr ? (
@@ -185,18 +200,33 @@ export function AssetDetailClient({
       </header>
       <ContextualHelp screen="activoDetalle" />
 
-      <p className="text-xs text-slate-500" data-testid="configured-endpoint">
-        BridgeEndpoint: {configured.bridgeEndpoint}
+      <p
+        className="min-w-0 break-all text-xs text-slate-500"
+        data-testid="configured-endpoint"
+      >
+        BridgeEndpoint:{" "}
+        {endpointHref ? (
+          <a
+            className="break-all font-mono text-cyan-300 hover:underline"
+            href={endpointHref}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {configured.bridgeEndpoint}
+          </a>
+        ) : (
+          <span className="break-all font-mono">{configured.bridgeEndpoint}</span>
+        )}
       </p>
 
-      <section>
+      <section className="min-w-0">
         <h2 className="mb-3 text-lg font-semibold">{dict.assetHolders}</h2>
-        <ul className="space-y-2 text-sm">
+        <ul className="min-w-0 space-y-2 text-sm">
           {holders.length === 0 ? (
             <li className="text-slate-500">{dict.assetNoHolders}</li>
           ) : (
             holders.map((h) => (
-              <li key={h.address} className="font-mono text-slate-300">
+              <li key={h.address} className="min-w-0 break-all font-mono text-slate-300">
                 {h.address}: {h.amount}
               </li>
             ))
@@ -204,22 +234,26 @@ export function AssetDetailClient({
         </ul>
       </section>
 
-      <section>
+      <section className="min-w-0">
         <h2 className="mb-3 text-lg font-semibold">{dict.assetCertifications}</h2>
-        <ul className="space-y-2 text-sm">
+        <ul className="min-w-0 space-y-2 text-sm">
           {certifications.map((c) => (
             <li key={c.kind}>
-              {c.kind} — {c.active ? dict.certActive : dict.certInactive}
+              {certificationLabel(dict, c.kind)} — {c.active ? dict.certActive : dict.certInactive}
             </li>
           ))}
         </ul>
       </section>
 
-      <LedgerChainView
-        entries={entries}
-        okLabel={dict.ledgerOk}
-        brokenLabel={dict.ledgerBroken}
-      />
+      {liveExplorer && loading ? (
+        <p className="text-sm text-slate-400">{dict.assetLoadingPage}</p>
+      ) : (
+        <LedgerChainView
+          entries={entries}
+          okLabel={dict.ledgerOk}
+          brokenLabel={dict.ledgerBroken}
+        />
+      )}
     </main>
   );
 }

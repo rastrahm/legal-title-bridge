@@ -36,7 +36,7 @@ export function ContextualHelp({ screen }: ContextualHelpProps) {
         className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-cyan-200 marker:content-none [&::-webkit-details-marker]:hidden"
         data-testid={`help-toggle-${screen}`}
       >
-        <span className="inline-flex items-center gap-2">
+        <span className="inline-flex flex-wrap items-center gap-2">
           <span
             aria-hidden
             className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-cyan-700/80 text-xs text-cyan-300"

@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { AppFooter } from "@/components/AppFooter";
 import { AppNav } from "@/components/AppNav";
 import { NetworkBanner } from "@/components/NetworkBanner";
 import { useLocale } from "@/hooks/useLocale";
@@ -21,6 +22,7 @@ import {
 } from "@/lib/demo/persist";
 import { createDemoState, type DemoState } from "@/lib/demo/store";
 import type { Locale } from "@/lib/i18n";
+import type { LocaleSource } from "@/lib/locale";
 import type { RoleFlags } from "@/lib/roles";
 import { EMPTY_ROLES } from "@/lib/roles";
 import { isE2eLab } from "@/lib/wallets/env";
@@ -54,11 +56,13 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function Providers({
   children,
   initialLocale = "es",
+  localeSource = "browser",
 }: {
   children: ReactNode;
   initialLocale?: Locale;
+  localeSource?: LocaleSource;
 }) {
-  const { locale, dict, setLocale } = useLocale(initialLocale);
+  const { locale, dict, setLocale } = useLocale(initialLocale, localeSource);
   const [demo, setDemoState] = useState(() => createDemoState());
   // Local / E2E: pre-seed both so Playwright stubs pass W2 without extensions.
   // Sepolia+Devnet: Eth starts disconnected; Sol genesis is the known Devnet hash
@@ -172,8 +176,14 @@ export function Providers({
         hidden
       />
       {children}
+      <AppFooter dict={dict} />
     </AppContext.Provider>
   );
+}
+
+/** Locale for components that may also render outside Providers. */
+export function useOptionalLocale(): Locale {
+  return useContext(AppContext)?.locale ?? "es";
 }
 
 export function useApp(): AppContextValue {

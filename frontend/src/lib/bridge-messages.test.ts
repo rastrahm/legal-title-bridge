@@ -2,7 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import { createDemoState } from "@/lib/demo/store";
 
-import { buildNetworkRows, shortenMessageId } from "./bridge-messages";
+import { t } from "@/lib/i18n";
+
+import {
+  buildNetworkRows,
+  messageStatusLabel,
+  messageTypeLabel,
+  selectedRowForStep,
+  shortenMessageId,
+} from "./bridge-messages";
 
 describe("buildNetworkRows", () => {
   const demo = createDemoState();
@@ -49,8 +57,8 @@ describe("buildNetworkRows", () => {
     });
     expect(rows[0]?.source).toBe("evidence");
     expect(rows.some((r) => r.rejected)).toBe(true);
-    expect(rows.some((r) => r.messageId.includes("demo"))).toBe(false);
-    const replay = rows.find((r) => r.msgType === "REPLAY");
+    expect(rows.some((r) => r.messageId?.includes("demo"))).toBe(false);
+    const replay = rows.find((r) => r.rejected);
     expect(replay?.hash).toBe(
       "0x2a54e6bf26403d247f47c1ae5682a8402fd47e2f47d6aaab10a1650388943a52",
     );
@@ -65,8 +73,9 @@ describe("buildNetworkRows", () => {
       demoMessages: demo.messages,
       relayerMessages: [{}],
     });
-    expect(sparse[0]?.messageId).toBe("relayer:0");
-    expect(sparse[0]?.direction).toBe("eth_to_sol");
+    expect(sparse[0]?.messageId).toBeNull();
+    expect(sparse[0]?.direction).toBeNull();
+    expect(sparse[0]?.hash).toBeNull();
     expect(sparse[0]?.status).toBe("seen");
 
     const fallback = buildNetworkRows({
@@ -75,6 +84,36 @@ describe("buildNetworkRows", () => {
       relayerMessages: null,
     });
     expect(fallback[0]?.source).toBe("evidence");
+  });
+
+  it("gives every evidence row a unique key", () => {
+    const rows = buildNetworkRows({
+      e2eLab: false,
+      demoMessages: [],
+      relayerMessages: null,
+      locale: "en",
+    });
+    expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
+    expect(selectedRowForStep(rows, 7)).toBe("evidence:inboundReplay");
+    expect(selectedRowForStep([], 7)).toBeNull();
+  });
+
+  it("translates statuses in both languages", () => {
+    const es = t("es");
+    const en = t("en");
+    expect(messageStatusLabel(es, "seen")).toBe("visto");
+    expect(messageStatusLabel(es, "signed")).toBe("firmado");
+    expect(messageStatusLabel(es, "delivered")).toBe("entregado");
+    expect(messageStatusLabel(es, "failed")).toBe("fallido");
+    expect(messageStatusLabel(en, "failed")).toBe("failed");
+    for (const s of ["rejected", "emitted", "escrowed", "adjusted", "recorded"]) {
+      expect(messageStatusLabel(es, s)).not.toBe(s);
+    }
+    expect(messageStatusLabel(es, "other")).toBe("other");
+    expect(messageTypeLabel(es, "ADJUSTMENT")).toBe("AJUSTE");
+    expect(messageTypeLabel(es, "ISSUE")).toBe("ISSUE");
+    expect(messageTypeLabel(es, "CREATE")).toBe("ALTA");
+    expect(messageTypeLabel(es, "CERTIFY")).toBe("CERTIFICACIÓN");
   });
 
   it("shortens long ids for the table", () => {

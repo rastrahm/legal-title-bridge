@@ -58,6 +58,7 @@ describe("fetchRelayerStatus", () => {
           i2Ok: true,
           ethCirculating: "5000",
           solIssued: "5000",
+          readAt: "2026-12-28T12:00:00Z",
         },
       }),
     });
@@ -69,6 +70,7 @@ describe("fetchRelayerStatus", () => {
     expect(status.i2Ok).toBe(true);
     expect(status.ethCirculating).toBe("5000");
     expect(status.solIssued).toBe("5000");
+    expect(status.readAt).toBe("2026-12-28T12:00:00.000Z");
   });
 
   it("throws when GET /status is not ok", async () => {

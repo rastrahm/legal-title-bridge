@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 
 import { useApp } from "@/components/Providers";
 import { getActiveNetwork } from "@/lib/config/network";
+import { localizeRuntimeMessage } from "@/lib/runtime-messages";
 import { isE2eLab } from "@/lib/wallets/env";
 import {
   connectMetaMaskE2eStub,
@@ -19,6 +20,7 @@ import {
  */
 export function useConnectWallets() {
   const {
+    locale,
     ethAddress,
     setEthAddress,
     setEthChainId,
@@ -76,5 +78,10 @@ export function useConnectWallets() {
     }
   }, [setSolAddress, setSolGenesisHash]);
 
-  return { connectEth, connectSol, error, busy };
+  return {
+    connectEth,
+    connectSol,
+    error: error ? localizeRuntimeMessage(error, locale) : error,
+    busy,
+  };
 }

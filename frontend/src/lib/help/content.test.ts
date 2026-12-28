@@ -29,4 +29,17 @@ describe("getScreenHelp", () => {
       }
     }
   });
+
+  it("keeps internal codes and developer references out of public help", () => {
+    const banned = /\b(D2|D6|D14|W4|C1|C2|P1|I7)\b|Playwright|sessionStorage|NEXT_PUBLIC|store demo|demo store|Quitar roles|Strip roles/;
+    for (const screen of SCREENS) {
+      for (const locale of ["es", "en"] as const) {
+        expect(JSON.stringify(getScreenHelp(screen, locale))).not.toMatch(banned);
+      }
+      expect(JSON.stringify(getScreenHelp(screen, "en"))).not.toMatch(
+        /\/(comprador|verificador|cartera)|registral|Informed/,
+      );
+      expect(JSON.stringify(getScreenHelp(screen, "es"))).not.toMatch(/Network/);
+    }
+  });
 });

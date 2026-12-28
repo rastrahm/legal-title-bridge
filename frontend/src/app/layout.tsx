@@ -1,17 +1,69 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
 
 import { Providers } from "@/components/Providers";
-import type { Locale } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import {
+  LOCALE_HEADER,
+  LOCALE_SOURCE_HEADER,
+  LOCALE_STORAGE_KEY,
+  parseLocale,
+  parseLocaleSource,
+  resolveLocale,
+  type ResolvedLocale,
+} from "@/lib/locale";
 
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "Legal Title Bridge",
-  description:
-    "Puente Ethereum–Solana para títulos legales tokenizados (módulo 22).",
+const SITE_URL = "https://demo.rastrahm.site";
+const OG_IMAGE = {
+  url: "/og-image.png",
+  width: 1200,
+  height: 630,
+  alt: "Legal Title Bridge — Sepolia + Solana Devnet lab",
 };
+
+/** Locale resolved by src/proxy.ts; recomputed for requests that skip it. */
+async function requestLocale(): Promise<ResolvedLocale> {
+  const h = await headers();
+  const locale = parseLocale(h.get(LOCALE_HEADER));
+  const source = parseLocaleSource(h.get(LOCALE_SOURCE_HEADER));
+  if (locale && source) return { locale, source };
+  return resolveLocale({
+    cookie: (await cookies()).get(LOCALE_STORAGE_KEY)?.value,
+    acceptLanguage: h.get("accept-language"),
+  });
+}
+
+/** Localized page metadata with Open Graph and Twitter cards. */
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await requestLocale();
+  const dict = t(locale);
+  const title = dict.metaTitle;
+  const description = dict.metaDescription;
+  return {
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      url: SITE_URL,
+      siteName: dict.brand,
+      locale: locale === "es" ? "es_ES" : "en_US",
+      alternateLocale: [locale === "es" ? "en_US" : "es_ES"],
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [OG_IMAGE.url],
+    },
+  };
+}
 
 /**
  * Root layout — CSP nonce requires a request-time render (see src/proxy.ts).
@@ -20,12 +72,13 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Static HTML cannot carry a unique nonce; wait for the incoming request.
   await connection();
-  const stored = (await cookies()).get("ltb-locale")?.value;
-  const locale: Locale = stored === "en" ? "en" : "es";
+  const { locale, source } = await requestLocale();
   return (
     <html lang={locale} className="h-full antialiased">
       <body className="flex min-h-full flex-col bg-slate-950 text-slate-50">
-        <Providers initialLocale={locale}>{children}</Providers>
+        <Providers initialLocale={locale} localeSource={source}>
+          {children}
+        </Providers>
       </body>
     </html>
   );

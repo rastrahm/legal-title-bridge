@@ -6,7 +6,11 @@ import { useApp } from "@/components/Providers";
 import { sanitizeHttpsUrl } from "@/lib/links";
 import { t } from "@/lib/i18n";
 import { getTourStepCopy } from "@/lib/tour/copy";
-import { evidenceForStep, evidenceLinkHref } from "@/lib/tour/evidence";
+import {
+  evidenceForStep,
+  evidenceLinkHref,
+  formatEvidenceTime,
+} from "@/lib/tour/evidence";
 import {
   nextTourStep,
   prevTourStep,
@@ -28,46 +32,61 @@ export function TourExplain({ step }: TourExplainProps) {
   const copy = getTourStepCopy(step, locale);
   const prev = prevTourStep(step);
   const next = nextTourStep(step);
-  const hashes = evidenceForStep(step);
+  const hashes = evidenceForStep(step, locale);
 
   return (
     <section
-      className="space-y-4 rounded-2xl border border-cyan-900/50 bg-slate-900/60 p-5"
+      className="min-w-0 space-y-4 rounded-2xl border border-cyan-900/50 bg-slate-900/60 p-5"
       data-testid="tour-explain"
     >
       <p className="text-xs font-semibold uppercase tracking-[0.25em] text-cyan-300">
         {dict.tourStep} {step} {dict.tourOf} {TOUR_STEP_COUNT}
       </p>
       <h2 className="text-2xl font-semibold text-slate-50">{copy.title}</h2>
-      <p className="max-w-3xl leading-7 text-slate-300">{copy.explain}</p>
-      <p className="text-sm text-amber-100/90">
+      <p className="max-w-3xl break-words leading-7 text-slate-300">{copy.explain}</p>
+      <p className="break-words text-sm text-amber-100/90">
         <span className="font-medium text-amber-200">{dict.tourFact}: </span>
         {copy.fact}
       </p>
       {hashes.length > 0 ? (
-        <ul className="space-y-2 text-sm">
-          {hashes.map((item) => {
-            const raw = evidenceLinkHref(item);
-            const href = raw ? sanitizeHttpsUrl(raw) : null;
-            return (
-              <li key={`${item.label}:${item.hash}`} className="font-mono text-xs">
-                <span className="text-slate-400">{item.label}: </span>
-                {href ? (
-                  <a
-                    className="text-cyan-300 hover:underline"
-                    href={href}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    {item.hash}
-                  </a>
-                ) : (
-                  <span className="text-slate-200">{item.hash}</span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <div className="min-w-0 space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+            {dict.tourEvidenceTitle}
+          </p>
+          <ul className="min-w-0 space-y-3 text-sm">
+            {hashes.map((item) => {
+              const raw = evidenceLinkHref(item);
+              const href = raw ? sanitizeHttpsUrl(raw) : null;
+              return (
+                <li key={item.key} className="min-w-0" data-testid={`evidence-${item.key}`}>
+                  <p className="break-words text-slate-300">
+                    {item.label}
+                    {item.time ? (
+                      <span className="text-xs text-slate-500">
+                        {" "}
+                        · {formatEvidenceTime(item.time)}
+                      </span>
+                    ) : null}
+                  </p>
+                  {href ? (
+                    <a
+                      className="block min-w-0 break-all font-mono text-xs text-cyan-300 hover:underline"
+                      href={href}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {item.hash}
+                    </a>
+                  ) : (
+                    <span className="block min-w-0 break-all font-mono text-xs text-slate-200">
+                      {item.hash}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       ) : null}
       <div className="flex flex-wrap gap-3 pt-2">
         {prev ? (

@@ -3,6 +3,7 @@
 > Español · Laboratorio en Sepolia + Solana Devnet. No es producción, no es mainnet y no representa activos legales reales.
 
 **Fecha del plan:** 2026-12-22  
+**Actualizado:** 2026-12-28  
 **Objetivo:** una demo pública, entendible en un minuto y publicable desde [rastrahm.site](https://rastrahm.site).  
 **Regla de avance:** no se escribe código ni se envían transacciones de una fase hasta una orden explícita de esa fase.
 
@@ -24,7 +25,50 @@ Cada paso muestra el hash. Quien tenga wallets entra al lab. El aviso de laborat
 
 ---
 
-## Foto de testnet — 2026-12-22 (solo lectura)
+## Estado actual — 2026-12-28
+
+Demo publicada en [demo.rastrahm.site](https://demo.rastrahm.site).
+
+| Pieza | Estado |
+|-------|--------|
+| I2 (cuadre de suministros) | **5000 / 5000**, leído en vivo de Sepolia y Solana Devnet |
+| Ajuste de suministro | [`dNPsfrEr…P1hE`](https://explorer.solana.com/tx/dNPsfrEr8f4JBMxfBxz7unMXrJpBs4zs78NGjZogq6SzYwv4whh7YXUTYSJH1cUGY3j8CJm7AdqhU2Qo8HmP1hE?cluster=devnet) · 2026-12-24 13:22:38 UTC · `mint_to_holder` de 4000 unidades por el administrador del programa |
+| DvP | [`RXJ3ak1Y…5d3K`](https://explorer.solana.com/tx/RXJ3ak1YBPcJGGowLPTr9pXuyfcEUEGKXnktn29fdmY8jHoX2Nnt9N38yHdQGVoeWiZgnhVfbAbHdNr72be5d3K?cluster=devnet) · 2026-11-23 12:48:52 UTC · `request_transfer` con 5 unidades del título y 5 Lab USD al escrow; sin entrega en Ethereum |
+| Replay | [`0x2a54e6bf…3a52`](https://sepolia.etherscan.io/tx/0x2a54e6bf26403d247f47c1ae5682a8402fd47e2f47d6aaab10a1650388943a52) rechazado 12 s después del envío aceptado |
+| Recorrido | Ocho pasos en `/tour/1` a `/tour/8`, con evidencia fechada en UTC |
+| Idioma | `?lang=es` o `?lang=en`, luego preferencia guardada, luego idioma del navegador |
+| Relayer | `/status` publica un snapshot I2 de solo lectura cada 60 s; `/messages` queda vacío |
+| Node en la VM | 22.22 (carga el snapshot I2 del relayer de forma nativa) |
+| Vista previa | Open Graph y Twitter card con imagen 1200x630 |
+
+### Cronología on-chain
+
+| Fecha (UTC) | Hecho | Transacción |
+|-----|------|-------------|
+| 2026-11-21 16:06:36 | Certificación de existencia (1.º) | [`0xa18204e0…0872`](https://sepolia.etherscan.io/tx/0xa18204e0ee840ab284a633779d303cdb945b421e30dcf9e7dc86ab7e4cbe0872) |
+| 2026-11-21 16:06:48 | Certificación de existencia (2.º) | [`0xd59ed985…d1db`](https://sepolia.etherscan.io/tx/0xd59ed98556ad14e8ccf2a9e155c6d5d1396d38c02969448dd9ef8ff798cbd1db) |
+| 2026-11-21 16:07:00 | Certificación de estado registral (1.º) | [`0x68ff1a4c…850c`](https://sepolia.etherscan.io/tx/0x68ff1a4cd834a2ab12af5c4216fe194888b4426585b55cf6dff2ab5e864e850c) |
+| 2026-11-21 16:07:12 | Certificación de estado registral (2.º) | [`0xb98aef1f…ae05`](https://sepolia.etherscan.io/tx/0xb98aef1f92f6bbde79575ddd9bb2046c173828b3da7c6e4cfa2dc55cdcf6ae05) |
+| 2026-11-21 16:07:24 | `createAsset` del lote `0xaaa…aaa` | [`0x085c9938…4f27`](https://sepolia.etherscan.io/tx/0x085c99389ae0b03462d4987b89a80c22723126b38cd830636091b0659cf74f27) |
+| 2026-11-21 16:08:00 | `issue` por script, 1000 unidades | [`0x8c8a9eaf…a29c`](https://sepolia.etherscan.io/tx/0x8c8a9eafe8ac22e70f4480c0aa5e3350446e6045cdfece689b21429f8518a29c) |
+| 2026-11-21 16:09:36 | P1 primer `submitInbound` (Sol→Eth), aceptado | [`0x507565a4…8736`](https://sepolia.etherscan.io/tx/0x507565a45312f3cf63cc4fa537948ead80328dbbc0640391cdc2c99725d78736) |
+| 2026-11-21 16:09:48 | P1 replay, rechazado (`status=0x0`) | [`0x2a54e6bf…3a52`](https://sepolia.etherscan.io/tx/0x2a54e6bf26403d247f47c1ae5682a8402fd47e2f47d6aaab10a1650388943a52) |
+| 2026-11-21 17:11:45 | `apply_issue` de la emisión de las 16:08, 1000 unidades | [`4LJ1jKZJ…tN8c`](https://explorer.solana.com/tx/4LJ1jKZJWcSNzQeiKa2KNweMPxsGuNFqDLoXdFzZdQexJ3b1f1QtjByi8n6MNUQES1WkF1BFx6i3TrTYgwY1tN8c?cluster=devnet) |
+| 2026-11-21 21:10:12 | `registerAssertion` de identidad del holder `0xbbb…bbb` | [`0x146532b3…2221`](https://sepolia.etherscan.io/tx/0x146532b349a8cdd39c59d372e0a08aa870d3e8e90701d065cfff3f212a672221) |
+| 2026-11-21 21:47:36 | `issue` posterior, 1000 unidades | [`0x3455a022…2b12`](https://sepolia.etherscan.io/tx/0x3455a0228c6a7feb6f5434c5c0dbb3434cbf03b3c4c38cbbaea9a60df48a2b12) |
+| 2026-11-21 21:47:36 | `issue` desde la UI, 1000 unidades | [`0xa1b9b4b2…b41b`](https://sepolia.etherscan.io/tx/0xa1b9b4b2ad7daa8528b90cc4756c0c7b892e17c181c27c2c1544480cb329b41b) |
+| 2026-11-22 11:28:12 | `proposeRotateRelayers` | [`0xb86aa80c…5fd7`](https://sepolia.etherscan.io/tx/0xb86aa80cdc196ba592014d834a3655ace36eb1d77a97018ce727590c33f35fd7) |
+| 2026-11-22 13:49:48 | `issue` posterior, 1000 unidades | [`0x2a9be7c4…3edb`](https://sepolia.etherscan.io/tx/0x2a9be7c48fad57f4cfa4b0d03bb59f19121e552502b3190543610a0936b43edb) |
+| 2026-11-22 13:50:12 | `issue` posterior, 1000 unidades (Ethereum llega a 5000) | [`0xdcc99250…effd`](https://sepolia.etherscan.io/tx/0xdcc992503f3126750c00c578190320b2c2703d66bf7b30ee64f5ccd9d542effd) |
+| 2026-11-23 12:11:38 | DvP previa `request_transfer`, 5 título + 5 Lab USD | [`2z4hyfnX…zHTR`](https://explorer.solana.com/tx/2z4hyfnXuTBEBT9PwzGc37j5EwTHm2xjRNsqoHZV5D4PiHnz2L54tExKYVtsx5o4kAcNhS4QFZr46k4XSLg5zHTR?cluster=devnet) |
+| 2026-11-23 12:48:52 | DvP `request_transfer`, 5 título + 5 Lab USD al escrow | [`RXJ3ak1Y…5d3K`](https://explorer.solana.com/tx/RXJ3ak1YBPcJGGowLPTr9pXuyfcEUEGKXnktn29fdmY8jHoX2Nnt9N38yHdQGVoeWiZgnhVfbAbHdNr72be5d3K?cluster=devnet) |
+| 2026-11-23 12:52:36 | `executeRotateRelayers` | [`0x40d86eb8…77d6`](https://sepolia.etherscan.io/tx/0x40d86eb8fdffba95d30ba79422c00f12e46a0594fad8b793ddb991cef65077d6) |
+| 2026-11-23 12:53:36 | X4 rechazado | [`0x178cd1bc…e4d3`](https://sepolia.etherscan.io/tx/0x178cd1bc6f3ab67f5e27fa98f0c7546765729d3675d152e46d2be87c7a53e4d3) |
+| 2026-12-24 13:22:38 | Ajuste `mint_to_holder`, 4000 unidades (Solana llega a 5000) | [`dNPsfrEr…P1hE`](https://explorer.solana.com/tx/dNPsfrEr8f4JBMxfBxz7unMXrJpBs4zs78NGjZogq6SzYwv4whh7YXUTYSJH1cUGY3j8CJm7AdqhU2Qo8HmP1hE?cluster=devnet) |
+
+---
+
+## Foto de testnet — 2026-12-22 (solo lectura, histórica)
 
 | Pieza | Estado |
 |-------|--------|

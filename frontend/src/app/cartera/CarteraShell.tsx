@@ -4,9 +4,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ContextualHelp } from "@/components/ContextualHelp";
+import { LabRoleNotice } from "@/components/LabRoleNotice";
 import { useApp } from "@/components/Providers";
 import { useConnectWallets } from "@/hooks/useConnectWallets";
 import { t } from "@/lib/i18n";
+import { localizeRuntimeMessage } from "@/lib/runtime-messages";
 
 export interface CarteraShellProps {
   title: string;
@@ -29,7 +31,7 @@ export function CarteraShell({
   const dict = t(locale);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
+    <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 space-y-8 px-6 py-10">
       <header className="space-y-4">
         <p className="text-xs uppercase tracking-[0.2em] text-slate-500">
           <Link href="/cartera" className="hover:text-cyan-300">
@@ -47,6 +49,7 @@ export function CarteraShell({
         <h1 className="text-3xl font-bold" data-testid="cartera-heading">
           {title}
         </h1>
+        <LabRoleNotice>{dict.labRoleWallet}</LabRoleNotice>
         <ContextualHelp screen="cartera" />
       </header>
 
@@ -91,7 +94,10 @@ export function CarteraShell({
         >
           {dict.connectSol}
         </button>
-        <p className="font-mono text-sm text-slate-400" data-testid="sol-address">
+        <p
+          className="min-w-0 break-all font-mono text-sm text-slate-400"
+          data-testid="sol-address"
+        >
           {solAddress ?? "—"}
         </p>
         {canSignSol && solAddress ? (
@@ -103,7 +109,7 @@ export function CarteraShell({
       {connectError ? (
         <p
           role="alert"
-          className="text-sm text-rose-300"
+          className="break-words text-sm text-rose-300"
           data-testid="connect-sol-error"
         >
           {connectError}
@@ -113,10 +119,10 @@ export function CarteraShell({
       {notice ? (
         <p
           role="status"
-          className="rounded-lg border border-emerald-900/50 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+          className="break-words rounded-lg border border-emerald-900/50 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
           data-testid="wallet-notice"
         >
-          {notice}
+          {localizeRuntimeMessage(notice, locale)}
         </p>
       ) : null}
 

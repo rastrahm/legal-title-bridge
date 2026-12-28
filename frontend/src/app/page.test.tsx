@@ -51,7 +51,7 @@ describe("Home", () => {
       /Divergencia|divergence/i,
     );
     expect(screen.getByTestId("home-i2")).not.toHaveTextContent(
-      /Suministros cuadran|Supplies match/i,
+      /cuadran|supplies match/i,
     );
   });
 

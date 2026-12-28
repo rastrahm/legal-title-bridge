@@ -1,17 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { ContextualHelp } from "@/components/ContextualHelp";
+import { LabRoleNotice } from "@/components/LabRoleNotice";
 import { useApp } from "@/components/Providers";
 import { useConnectWallets } from "@/hooks/useConnectWallets";
 import { resolveAddresses } from "@/lib/addresses";
 import { attestOnChain, registerAssertionOnChain } from "@/lib/contracts/registry";
+import {
+  readVerifierRoles,
+  verifierRoleWarning,
+  type VerifierRoles,
+} from "@/lib/contracts/role-read";
 import { dateInputToUnixExpiry, defaultExpiryDateInput } from "@/lib/dates";
 import { ISO_COUNTRIES, countryLabel } from "@/lib/iso-countries";
 import { isE2eLab } from "@/lib/wallets/env";
 import { canSignAttestation, canSignIdentity } from "@/lib/roles";
 import { t } from "@/lib/i18n";
+import { localizeRuntimeMessage } from "@/lib/runtime-messages";
 
 /** Lab fixture holder (issue recipient / E2E). Not a Phantom-derived buyer id. */
 const LAB_HOLDER =
@@ -58,6 +65,37 @@ export function VerificadorClient({
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const [chainRoles, setChainRoles] = useState<{
+    account: string;
+    roles: VerifierRoles | null;
+  } | null>(null);
+
+  useEffect(() => {
+    if (isE2eLab() || !ethAddress) return;
+    let cancelled = false;
+    void readVerifierRoles(
+      addresses.identityRegistry,
+      addresses.attestationRegistry,
+      ethAddress,
+    ).then((found) => {
+      if (!cancelled) setChainRoles({ account: ethAddress, roles: found });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ethAddress, addresses.identityRegistry, addresses.attestationRegistry]);
+
+  const roleWarning = !ethAddress
+    ? null
+    : isE2eLab()
+      ? verifierRoleWarning(
+          { verifier: canSignIdentity(roles), certifier: canSignAttestation(roles) },
+          dict,
+        )
+      : chainRoles?.account === ethAddress
+        ? verifierRoleWarning(chainRoles.roles, dict)
+        : null;
 
   const incomplete = !holder || !country || !investorType || !expiresDate;
 
@@ -135,8 +173,9 @@ export function VerificadorClient({
   }
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
+    <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 space-y-8 px-6 py-10">
       <h1 className="text-3xl font-bold">{dict.navVerifier}</h1>
+      <LabRoleNotice>{dict.labRoleVerifier}</LabRoleNotice>
       <ContextualHelp screen="verificador" />
       <p className="max-w-2xl text-sm text-slate-400">{dict.verifierHintIdentity}</p>
 
@@ -152,13 +191,22 @@ export function VerificadorClient({
         {dict.connectEth}
       </button>
       {connectError ? (
-        <p role="alert" className="text-sm text-rose-300" data-testid="connect-eth-error">
+        <p role="alert" className="break-words text-sm text-rose-300" data-testid="connect-eth-error">
           {connectError}
         </p>
       ) : null}
-      <p className="text-sm text-slate-400" data-testid="eth-address">
+      <p className="break-all text-sm text-slate-400" data-testid="eth-address">
         {ethAddress ?? "—"}
       </p>
+      {roleWarning ? (
+        <p
+          role="status"
+          className="max-w-2xl rounded-lg border border-rose-900/60 bg-rose-950/30 px-3 py-2 text-sm text-rose-200"
+          data-testid="verifier-role-warning"
+        >
+          {roleWarning}
+        </p>
+      ) : null}
 
       <section className="grid max-w-xl gap-4">
         <label className="text-sm" htmlFor="id-holder">
@@ -260,7 +308,7 @@ export function VerificadorClient({
 
       <aside
         className="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-sm text-slate-300"
-        aria-label="EIP-712 preview"
+        aria-label={dict.ariaEip712}
         data-testid="eip712-preview"
       >
         <p className="mb-2 text-xs uppercase tracking-wide text-slate-500">
@@ -328,7 +376,7 @@ export function VerificadorClient({
           className="break-all text-sm text-rose-300"
           data-testid="sign-error"
         >
-          {error}
+          {localizeRuntimeMessage(error, locale)}
         </p>
       ) : null}
 

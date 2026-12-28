@@ -1,15 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import type { DemoListing, DemoRequest } from "@/lib/demo/store";
+import { t } from "@/lib/i18n";
 
 import {
   asErrorMessage,
   buildPendingOffer,
+  buyerDisplayName,
   filterBuyCatalog,
   filterOffersReceived,
   filterSellerListings,
   isSolWalletReady,
+  offerAmountLabel,
   offerStatusLabel,
+  offerStatusLabels,
 } from "./helpers";
 
 const SELLER = "EDTzyw3P2wwaLu9VyFUs5EjXziCHaSXCQkbJWhDwM4x5";
@@ -121,5 +125,29 @@ describe("buildPendingOffer / offerStatusLabel", () => {
       offerStatusLabel(request({ status: "DepositDemo" }), labels),
     ).toBe("dep");
     expect(offerStatusLabel(request(), labels)).toBe("pend");
+  });
+});
+
+describe("offer display helpers", () => {
+  const es = t("es");
+
+  it("labels the example buyer and keeps real buyers", () => {
+    expect(buyerDisplayName("buyer-sol", es)).toBe("Comprador de ejemplo");
+    expect(buyerDisplayName(BUYER, es)).toBe(BUYER);
+  });
+
+  it("always shows a unit next to the amount", () => {
+    expect(offerAmountLabel(request({ amount: "2" }), es)).toBe("2 u.");
+    expect(offerAmountLabel(request({ priceLabel: "9 Lab USD" }), es)).toBe(
+      "7 u. · 9 Lab USD",
+    );
+  });
+
+  it("translates the remaining offer statuses", () => {
+    const labels = offerStatusLabels(es);
+    expect(offerStatusLabel(request({ status: "Refunded" }), labels)).toBe("Reembolsada");
+    expect(offerStatusLabel(request({ status: "Rejected", rejectReason: "X" }), labels)).toBe(
+      "Rechazada — X",
+    );
   });
 });

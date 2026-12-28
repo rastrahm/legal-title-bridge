@@ -6,7 +6,7 @@ import { ContextualHelp } from "@/components/ContextualHelp";
 import { NetworkPanel } from "@/components/NetworkPanel";
 import { useApp } from "@/components/Providers";
 import { useLiveBridgeI2 } from "@/hooks/useLiveBridgeI2";
-import { buildNetworkRows } from "@/lib/bridge-messages";
+import { buildNetworkRows, messageStatusLabel } from "@/lib/bridge-messages";
 import {
   fetchRelayerMessages,
   fetchRelayerStatus,
@@ -15,6 +15,7 @@ import {
 } from "@/lib/relayer-client";
 import { resolveRelayerBaseUrl } from "@/lib/relayer-url";
 import { t } from "@/lib/i18n";
+import { formatEvidenceTime } from "@/lib/tour/evidence";
 import { isE2eLab } from "@/lib/wallets/env";
 
 export interface PuenteClientProps {
@@ -66,8 +67,9 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
         e2eLab: e2e,
         demoMessages: demo.messages,
         relayerMessages,
+        locale,
       }),
-    [demo.messages, e2e, relayerMessages],
+    [demo.messages, e2e, locale, relayerMessages],
   );
 
   const i2Class = !i2.suppliesReady
@@ -77,7 +79,7 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
       : "text-rose-300";
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-6 py-10">
+    <main className="mx-auto w-full min-w-0 max-w-6xl flex-1 space-y-8 px-6 py-10">
       <h1 className="text-3xl font-bold">{dict.navBridge}</h1>
       <ContextualHelp screen="puente" />
 
@@ -105,15 +107,31 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
           {dict.relayerInformed}
         </h2>
         {relayer?.informedI2 ? (
-          <p data-testid="relayer-status" className="mt-2 text-sm text-slate-300">
-            {dict.relayerInformedI2}={String(relayer.i2Ok)} eth=
-            {relayer.ethCirculating} sol={relayer.solIssued} msgs=
-            {relayer.messageCount}
-          </p>
+          <div data-testid="relayer-status" className="mt-2 space-y-1 text-sm text-slate-300">
+            <p>
+              {dict.relayerInformedI2}:{" "}
+              {relayer.i2Ok ? dict.relayerMatch : dict.relayerMismatch}.
+            </p>
+            <p className="break-words">
+              {dict.relayerEth}: {relayer.ethCirculating} · {dict.relayerSol}:{" "}
+              {relayer.solIssued}
+            </p>
+            {relayer.readAt ? (
+              <p className="text-xs text-slate-400">
+                {dict.relayerReadAt}: {formatEvidenceTime(relayer.readAt)}
+              </p>
+            ) : null}
+            <p className="text-xs text-slate-400">
+              {dict.relayerMessages}: {relayer.messageCount}
+            </p>
+          </div>
         ) : relayer ? (
-          <p data-testid="relayer-status" className="mt-2 text-sm text-slate-300">
-            {dict.relayerNoI2} msgs={relayer.messageCount}
-          </p>
+          <div data-testid="relayer-status" className="mt-2 space-y-1 text-sm text-slate-300">
+            <p>{dict.relayerNoI2}</p>
+            <p className="text-xs text-slate-400">
+              {dict.relayerMessages}: {relayer.messageCount}
+            </p>
+          </div>
         ) : (
           <p className="mt-2 text-sm text-slate-500" data-testid="relayer-status">
             {relayerError ? dict.relayerDown : dict.relayerChecking}
@@ -128,10 +146,10 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
             {demo.messages.map((m) => (
               <li
                 key={m.messageId}
-                className="rounded border border-slate-800 px-3 py-2 font-mono text-xs"
+                className="min-w-0 break-all rounded border border-slate-800 px-3 py-2 font-mono text-xs"
                 data-testid={`msg-${m.status}`}
               >
-                [{m.status}] {m.messageId}
+                [{messageStatusLabel(dict, m.status)}] {m.messageId}
               </li>
             ))}
           </ul>
@@ -139,10 +157,10 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
           <ul className="space-y-2 text-sm">
             {relayerMessages.map((m, index) => (
               <li
-                key={m.messageId ?? `relayer:${index}`}
-                className="rounded border border-slate-800 px-3 py-2 font-mono text-xs"
+                key={`${m.messageId ?? "relayer"}:${index}`}
+                className="min-w-0 break-all rounded border border-slate-800 px-3 py-2 font-mono text-xs"
               >
-                [{m.status ?? "seen"}] {m.messageId ?? `relayer:${index}`}
+                [{messageStatusLabel(dict, m.status ?? "seen")}] {m.messageId ?? ""}
               </li>
             ))}
           </ul>
@@ -153,7 +171,10 @@ export function PuenteClient({ e2eFakeRelayer = false }: PuenteClientProps) {
         )}
       </section>
 
-      <NetworkPanel rows={rows} />
+      <NetworkPanel
+        rows={rows}
+        defaultSelected={rows.find((r) => r.direction !== null)?.key ?? null}
+      />
     </main>
   );
 }

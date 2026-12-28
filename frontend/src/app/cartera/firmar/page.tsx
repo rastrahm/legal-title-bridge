@@ -96,21 +96,23 @@ export default function CarteraFirmarPage() {
           data-testid="firmar-payload"
         >
           <dl className="grid gap-2 text-sm text-slate-300 sm:grid-cols-2">
-            <div>
+            <div className="min-w-0">
               <dt className="text-slate-500">{dict.requestBuyer}</dt>
               <dd className="font-mono text-xs break-all">{payload.buyer}</dd>
             </div>
-            <div>
+            <div className="min-w-0">
               <dt className="text-slate-500">{dict.requestSeller}</dt>
               <dd className="font-mono text-xs break-all">{payload.seller}</dd>
             </div>
-            <div>
-              <dt className="text-slate-500">Escrow</dt>
+            <div className="min-w-0">
+              <dt className="text-slate-500">{dict.dvpEscrowLabel}</dt>
               <dd className="font-mono text-xs break-all">{payload.escrow}</dd>
             </div>
-            <div>
-              <dt className="text-slate-500">TTL</dt>
-              <dd>~{ttlHint ?? "?"}s</dd>
+            <div className="min-w-0">
+              <dt className="text-slate-500">{dict.dvpTtlLabel}</dt>
+              <dd>
+                ~{ttlHint ?? "?"} {dict.seconds}
+              </dd>
             </div>
           </dl>
           <button

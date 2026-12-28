@@ -11,6 +11,7 @@ import {
   placeOfferReducer,
 } from "@/lib/cartera/demo-store";
 import {
+  buyerDisplayName,
   filterBuyCatalog,
   isSolWalletReady,
 } from "@/lib/cartera/helpers";
@@ -102,7 +103,7 @@ export default function CarteraComprarPage() {
                   className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/40 px-4 py-4"
                   data-testid={`product-${listing.listingId}`}
                 >
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-lg font-medium text-slate-50">
                       {listing.assetId.toLowerCase() === DEMO_ASSET_ID.toLowerCase()
                         ? dict.demoLotName
@@ -131,8 +132,11 @@ export default function CarteraComprarPage() {
                         className="sr-only"
                         data-testid="request-buyer-0xbb"
                       >
-                        {demo.requests.find((r) => r.transferId === "0xbb")
-                          ?.buyer ?? "—"}
+                        {buyerDisplayName(
+                          demo.requests.find((r) => r.transferId === "0xbb")
+                            ?.buyer ?? "—",
+                          dict,
+                        )}
                       </p>
                     ) : null}
                   </div>
