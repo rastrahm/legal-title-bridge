@@ -6,7 +6,7 @@
 **v1 target:** evidence on **Sepolia** and **Solana Devnet** (both).
 **Closed order after FRONT:** REDTEAM → QA → EXTATK → TESTNET → SOLV.
 **EXTATK:** X1–X36 fixed locally; mandatory subset on testnet.
-**Last updated:** 2026-11-22
+**Last updated:** 2026-11-22 (v1 close-out). Live lab: protocol v2, 2026-12-28, Sepolia + Solana Devnet, I2 2000 / 2000. No mainnet and no real legal asset.
 
 ---
 
@@ -209,7 +209,7 @@
 - [x] QA closed
 - [x] EXTATK X1–X36 closed (local) + testnet subset prepared
 - [x] Sepolia evidence (deploy + UI `registerAssertion`/`issue` + P1/R5b/X1…)
-- [x] Solana Devnet evidence (program `2DvHn2…` + `apply_issue` + P3 + Phantom connect)
+- [x] v1 Solana Devnet evidence (program `2DvHn2…`, closed 2026-12-28). Live evidence: program `CUh3m9nz…HRKS`, see `DEPLOY-TESTNET-EN.md`
 - [x] ES/EN docs + portfolio (optional video walkthrough)
 
 ---

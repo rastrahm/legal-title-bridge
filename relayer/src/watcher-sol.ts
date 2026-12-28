@@ -2,6 +2,15 @@
  * Solana event watcher — only accepts `finalized` commitment (protocol).
  */
 
+import {
+  encode,
+  messageIdOfWire,
+  toHex,
+  transferRequestFromEvent,
+  type TransferRequestDomain,
+  type TransferRequestedEvent,
+} from '@legal-title-bridge/shared';
+
 export type SolCommitment = 'processed' | 'confirmed' | 'finalized';
 
 export interface SolBridgeEvent {
@@ -45,4 +54,15 @@ export class WatcherSol {
     }
     return n;
   }
+}
+
+/** Turn a Solana `TransferRequested` event into the TRANSFER_REQUEST bridge event for Ethereum. */
+export function transferRequestedToBridgeEvent(
+  event: TransferRequestedEvent,
+  domain: TransferRequestDomain,
+  slot: number,
+): SolBridgeEvent {
+  const packet = transferRequestFromEvent(event, domain);
+  const wire = encode(packet);
+  return { messageId: toHex(messageIdOfWire(wire)), msgType: packet.msgType, wire, slot };
 }

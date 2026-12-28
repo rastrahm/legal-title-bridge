@@ -12,7 +12,7 @@ source secrets/forge.env
 source .env
 set +a
 
-ENDPOINT="${ENDPOINT:-0x577f3B58DF21357ED4F8AF6631d2017FAeE38389}"
+ENDPOINT="${ENDPOINT:-$(python3 -c "import json;print(json.load(open('shared/deployments/sepolia-devnet.json'))['ethereum']['bridgeEndpoint'])")}"
 OUT=secrets/deploy/attacks-eth.json
 mkdir -p secrets/deploy
 
@@ -23,81 +23,31 @@ ADMIN_PK=$(python3 -c "import json;print(json.load(open('secrets/roles/admin.jso
 DEPLOYER_PK=$(python3 -c "import json;print(json.load(open('secrets/roles/deployer.json'))['private_key'])")
 
 # Build TRANSFER_REQUEST wire via node + shared codec
-WIRE_HEX=$(cd shared && node --input-type=module -e "
-import { encode, MsgType, messageIdOfWire, signingDigest, toHex } from './src/codec.ts';
-import { getBytes } from 'ethers';
-const emitter = getBytes('0x' + '00'.repeat(12) + '577f3B58DF21357ED4F8AF6631d2017FAeE38389'.slice(2).toLowerCase());
-// inbound: Solana → Eth → src=100002 dst=11155111 emitter=solana program bytes
-import { PublicKey } from '@solana/web3.js';
-const prog = new PublicKey('2DvHn2Hxj3HFsbn2iDuBGL4TQAzTomcVCsDTPoZ2h1JL');
-const solEmitter = Buffer.from(prog.toBytes());
-const asset = getBytes('${BRIDGE_ASSET_ID}');
-const tid = getBytes('0x' + '11'.repeat(32));
-const seller = getBytes('0x' + 'bb'.repeat(32));
-const buyer = getBytes('0x' + 'cc'.repeat(32));
-const amount = getBytes('0x' + '00'.repeat(31) + '0a');
-const payMint = getBytes('0x' + '22'.repeat(32));
-const payAmt = getBytes('0x' + '00'.repeat(31) + '01');
-const deadline = BigInt(Math.floor(Date.now()/1000) + 86400);
-const travel = getBytes('0x' + '33'.repeat(32));
-const payload = new Uint8Array(232);
-payload.set(tid,0); payload.set(seller,32); payload.set(buyer,64); payload.set(amount,96);
-payload.set(payMint,128); payload.set(payAmt,160);
-const dv = new DataView(payload.buffer); dv.setBigUint64(192, deadline, false);
-payload.set(travel,200);
-const packet = {
-  version: 1,
-  srcChain: 100002n,
-  dstChain: 11155111n,
-  emitter: solEmitter,
-  epoch: 1n,
-  msgType: MsgType.TRANSFER_REQUEST,
-  payload,
-};
-const wire = encode(packet);
-const mid = messageIdOfWire(wire);
-const digest = signingDigest(packet);
-process.stdout.write(JSON.stringify({ wire: toHex(wire), mid: toHex(mid), digest: toHex(digest) }));
-" 2>/dev/null)
-
-# shared may not have @solana/web3.js — use solana node_modules
-WIRE_JSON=$(NODE_PATH=solana/node_modules node --input-type=module <<'NODE'
+WIRE_JSON=$(node --input-type=module <<'NODE'
 import { createRequire } from 'module';
-import { readFileSync } from 'fs';
-import { pathToFileURL } from 'url';
-import { getBytes, hexlify, keccak256, toUtf8Bytes } from 'ethers';
-const require = createRequire(new URL('../solana/package.json', import.meta.url));
+import { addresses, encode, messageIdOfWire, signingDigest, toHex, transferRequestFromEvent } from './shared/src/index.ts';
+const require = createRequire(new URL('./solana/package.json', import.meta.url));
 const { PublicKey } = require('@solana/web3.js');
 
-const PACKET_VERSION = 1;
-const HEADER = 62;
-const DOMAIN = 'LegalTitleBridge.Packet.v1';
-function writeU64BE(buf, o, v) { new DataView(buf.buffer, buf.byteOffset, buf.byteLength).setBigUint64(o, v, false); }
-function writeU32BE(buf, o, v) { new DataView(buf.buffer, buf.byteOffset, buf.byteLength).setUint32(o, v, false); }
-function domainTag() { return getBytes(keccak256(toUtf8Bytes(DOMAIN))); }
-
-const prog = new PublicKey('2DvHn2Hxj3HFsbn2iDuBGL4TQAzTomcVCsDTPoZ2h1JL');
-const emitter = Buffer.from(prog.toBytes());
-const payload = new Uint8Array(232);
-payload.set(getBytes('0x'+'11'.repeat(32)),0);
-payload.set(getBytes('0x'+'bb'.repeat(32)),32);
-payload.set(getBytes('0x'+'cc'.repeat(32)),64);
-payload.set(getBytes('0x'+'00'.repeat(31)+'0a'),96);
-payload.set(getBytes('0x'+'22'.repeat(32)),128);
-payload.set(getBytes('0x'+'00'.repeat(31)+'01'),160);
-writeU64BE(payload, 192, BigInt(Math.floor(Date.now()/1000)+86400));
-payload.set(getBytes('0x'+'33'.repeat(32)),200);
-
-const src=100002n, dst=11155111n, epoch=1n, msgType=1;
-const wire = new Uint8Array(HEADER + payload.length);
-wire[0]=PACKET_VERSION; writeU64BE(wire,1,src); writeU64BE(wire,9,dst);
-wire.set(emitter,17); writeU64BE(wire,49,epoch); wire[57]=msgType; writeU32BE(wire,58,payload.length); wire.set(payload,62);
-const mid = getBytes(keccak256(wire));
-const buf = new Uint8Array(121);
-buf.set(domainTag(),0); buf[32]=PACKET_VERSION; writeU64BE(buf,33,src); writeU64BE(buf,41,dst);
-buf.set(emitter,49); writeU64BE(buf,81,epoch); buf.set(mid,89);
-const digest = getBytes(keccak256(buf));
-process.stdout.write(JSON.stringify({ wire: hexlify(wire), mid: hexlify(mid), digest: hexlify(digest) }));
+const prog = new PublicKey(addresses['sepolia-devnet'].solana);
+const fill = (byte) => new Uint8Array(32).fill(byte);
+// inbound: Solana → Eth → src=100002 dst=11155111 emitter=solana program bytes
+const packet = transferRequestFromEvent(
+  {
+    transferId: fill(0x11),
+    seller: fill(0xbb),
+    buyer: fill(0xcc),
+    amount: 10n,
+    paymentMint: fill(0x22),
+    paymentAmount: 1n,
+    deadline: BigInt(Math.floor(Date.now() / 1000) + 86400),
+    travelRuleHash: fill(0x33),
+    nonce: (1n << 63n) + BigInt(Date.now()),
+  },
+  { srcChain: 100002n, dstChain: 11155111n, emitter: prog.toBytes(), epoch: 1n },
+);
+const wire = encode(packet);
+process.stdout.write(JSON.stringify({ wire: toHex(wire), mid: toHex(messageIdOfWire(wire)), digest: toHex(signingDigest(packet)) }));
 NODE
 )
 

@@ -45,6 +45,8 @@ export async function runLifecycle(): Promise<LifecycleResult> {
     amount: 10n,
     deadline: world.now + 3600,
   });
+  fleet.observe(world.transferRequestOutbound('t-ok'), { forceFinal: true });
+  await fleet.pump();
   const approved = world.decide('t-ok', 'Approved');
   await finalizeAndDeliver(fleet, world, approved);
 

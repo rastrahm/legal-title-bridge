@@ -37,7 +37,7 @@ check-attest:
 
 # ENDPOINT: BridgeEndpoint + RelayerQuorum/MessageIdSet/FlowLimiter + I3/I8 + R1/R5/R6/R7
 check-endpoint:
-	forge test --match-contract "RelayerQuorumTest|BridgeEndpointTest|BridgeEndpointInvariants"
+	forge test --match-contract "RelayerQuorumTest|BridgeEndpointTest|PacketNonceTest|BridgeEndpointInvariants"
 	@echo "make check-endpoint: OK"
 
 # MIRROR: Anchor title_mirror — config, Token-2022, quorum sysvar (R3), I5/R4/R6

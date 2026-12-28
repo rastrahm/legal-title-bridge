@@ -54,9 +54,17 @@ abstract contract BridgePacketHelpers is Test {
             dstChain: dstChain,
             emitter: emitter,
             epoch: epoch,
+            nonce: nonceFor(payload),
             msgType: msgType,
             payload: payload
         });
+    }
+
+    /// @notice Deterministic non-zero test nonce: same payload → same packet.
+    function nonceFor(bytes memory payload) internal pure returns (uint64) {
+        // Truncation is intended for a test fixture nonce.
+        // forge-lint: disable-next-line(unsafe-typecast)
+        return uint64(uint256(keccak256(payload))) | 1;
     }
 
     /// @notice Sign digest with `pks`, return signatures ordered by ascending recovered address.

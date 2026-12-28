@@ -4,6 +4,7 @@ pub const MAX_RELAYERS: usize = 16;
 pub const CONFIG_SEED: &[u8] = b"config";
 pub const ASSET_SEED: &[u8] = b"asset";
 pub const PROCESSED_SEED: &[u8] = b"processed";
+pub const USED_NONCE_SEED: &[u8] = b"used_nonce";
 pub const PERMANENT_DELEGATE_SEED: &[u8] = b"permanent_delegate";
 pub const ESCROW_AUTHORITY_SEED: &[u8] = b"escrow_authority";
 pub const ESCROW_SEED: &[u8] = b"escrow";
@@ -39,6 +40,8 @@ pub struct Config {
     pub paused: bool,
     /// Seconds after `deadline` before unilateral refund (D5). Production: 7 days.
     pub hard_deadline_secs: i64,
+    /// Nonce of the latest outbound TRANSFER_REQUEST. Monotonic; survives relayer rotation.
+    pub outbound_nonce: u64,
 }
 
 impl Config {
@@ -53,7 +56,8 @@ impl Config {
         + 1                    // relayer_count
         + (20 * MAX_RELAYERS)  // relayers
         + 1                    // paused
-        + 8; // hard_deadline_secs
+        + 8                    // hard_deadline_secs
+        + 8; // outbound_nonce
 }
 
 /// Per-asset mint mirror metadata.
@@ -81,6 +85,18 @@ pub struct ProcessedMessage {
 
 impl ProcessedMessage {
     pub const SIZE: usize = 8 + 1 + 32;
+}
+
+/// Marker for an inbound nonce already consumed (protocol v2).
+/// Seeded by the nonce read from the wire, so it can be created only once.
+#[account]
+pub struct UsedNonce {
+    pub bump: u8,
+    pub nonce: u64,
+}
+
+impl UsedNonce {
+    pub const SIZE: usize = 8 + 1 + 8;
 }
 
 /// DvP escrow PDA keyed by `transfer_id` (D3 / D5).

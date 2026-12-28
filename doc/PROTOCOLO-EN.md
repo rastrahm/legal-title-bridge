@@ -1,4 +1,4 @@
-# Message protocol — Legal Title Bridge v1
+# Message protocol — Legal Title Bridge v2
 
 > 🌐 **English** · [Español](./PROTOCOLO-ES.md)
 
@@ -14,9 +14,9 @@ Code comments: English (or bilingual). This product document is in English.
 
 | Name | Value | Notes |
 |------|-------|-------|
-| `PACKET_VERSION` | `1` | Only version admitted in v1 |
-| `HEADER_SIZE` | `62` | Fixed bytes before payload |
-| `DOMAIN_TAG` | `keccak256("LegalTitleBridge.Packet.v1")` | Signing digest prefix (D11) |
+| `PACKET_VERSION` | `2` | Only version admitted; v1 packets are rejected |
+| `HEADER_SIZE` | `70` | Fixed bytes before payload |
+| `DOMAIN_TAG` | `keccak256("LegalTitleBridge.Packet.v2")` | Signing digest prefix (D11) |
 
 ### Chain identifiers (`uint64`)
 
@@ -53,17 +53,30 @@ Every multi-byte integer is **big-endian**. No ABI padding between header fields
 | 9 | 8 | `dstChain` | `uint64` |
 | 17 | 32 | `emitter` | `bytes32` |
 | 49 | 8 | `epoch` | `uint64` |
-| 57 | 1 | `msgType` | `uint8` |
-| 58 | 4 | `payloadLen` | `uint32` |
-| 62 | N | `payload` | `bytes` |
+| 57 | 8 | `nonce` | `uint64` |
+| 65 | 1 | `msgType` | `uint8` |
+| 66 | 4 | `payloadLen` | `uint32` |
+| 70 | N | `payload` | `bytes` |
 
-`N = payloadLen`. Total packet length = `62 + N`.
+`N = payloadLen`. Total packet length = `70 + N`.
 
 Decode must revert if:
 
-- `data.length < 62`
-- `version != 1`
-- `data.length != 62 + payloadLen`
+- `data.length < 70`
+- `version != 2`
+- `data.length != 70 + payloadLen`
+
+### 3.1 Nonce rule
+
+- Every outbound packet carries a `nonce` assigned by its source chain. The counter starts at `1` and grows by one per packet.
+- Ethereum: `BridgeEndpoint.outboundNonce`, incremented by `emitOutbound`.
+- Solana: `Config.outbound_nonce`, incremented by `request_transfer` and emitted as `TransferRequested.nonce`. The `TRANSFER_REQUEST` packet sent to Ethereum must reuse that value (`transferRequestFromEvent` in `shared/src/payloads.ts`).
+- Relayer rotation bumps `epoch` but never resets the nonce counter or the set of used nonces.
+- The destination rejects `nonce == 0` (`ZeroNonce`) and any nonce already consumed (`NonceAlreadyUsed`), even when the rest of the packet differs. The nonce is consumed only after the relayer quorum is verified.
+- Ethereum stores consumed nonces in `inboundNonceUsed`; Solana creates a `UsedNonce` PDA seeded by `["used_nonce", nonce_be]`.
+- The `messageId` processed mark remains in place, so resending the same packet still fails.
+
+Two identical issuances (same asset, amount and holder), or repeated `forcedTransfer` / `redeemInKind` calls, therefore produce different `messageId` values and both can be applied.
 
 ---
 
@@ -80,7 +93,7 @@ Hash of the **entire** canonical packet (header + payload). One-byte change ⇒ 
 ### `signingDigest` (relayers, D11)
 
 ```
-DOMAIN_TAG = keccak256("LegalTitleBridge.Packet.v1")
+DOMAIN_TAG = keccak256("LegalTitleBridge.Packet.v2")
 signingDigest = keccak256(
   DOMAIN_TAG || version || srcChain || dstChain || emitter || epoch || messageId
 )
@@ -99,13 +112,13 @@ Packed big-endian concatenation (same integer rule as the header):
 | `messageId` | 32 |
 | **Total** | **121** |
 
-The digest does **not** include the raw payload: `messageId` already binds it. It includes epoch and emitter to block cross-deploy / cross-set replays (D11).
+The digest does **not** include the raw payload: `messageId` already binds it and the `nonce`. It includes epoch and emitter to block cross-deploy / cross-set replays (D11).
 
 ---
 
 ## 5. Typed payloads (`payload` contents)
 
-Layer-1 codec treats the payload as opaque. v1 layouts (also big-endian / fixed):
+Layer-1 codec treats the payload as opaque. v2 layouts (unchanged from v1) (also big-endian / fixed):
 
 ### `ISSUE` (0)
 
@@ -190,6 +203,8 @@ Each entry includes at least:
 - `wire` (hex of canonical encoding)
 - `messageId` (32-byte hex)
 - `signingDigest` (32-byte hex)
+
+`issue_basic_nonce_2` equals `issue_basic` except for the nonce.
 
 Generation: `forge test --match-test test_WriteGoldenVectors -vv`  
 (writes `test/vectors/packets.json`; wrapper `script/GenVectors.s.sol` documents the command).

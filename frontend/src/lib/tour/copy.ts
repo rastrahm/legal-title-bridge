@@ -23,31 +23,31 @@ const es: Record<TourStepId, TourStepCopy> = {
     title: "Certificar el título",
     explain:
       "Antes de emitir, dos certificadores dejan constancia de la existencia del lote y de su estado registral. El quórum de certificación tiene que estar vigente.",
-    fact: "Sin certificación vigente, el contrato rechaza la emisión. Las dos certificaciones del lote quedaron registradas en Sepolia antes de la primera emisión. El registro de identidad del titular es un trámite distinto, hecho más tarde.",
+    fact: "Sin certificación vigente, el contrato rechaza la emisión. La identidad del vendedor y del comprador se registró primero. Después quedaron las dos certificaciones del lote, antes de la primera emisión.",
   },
   3: {
     title: "Emitir en Ethereum",
     explain:
       "El emisor emite unidades al titular. Ethereum aumenta el circulante y anota el asiento en el registro encadenado.",
-    fact: "La primera emisión de 1000 unidades en Sepolia es la evidencia de que el suministro nació en Ethereum. La emisión desde la interfaz es otra emisión, posterior.",
+    fact: "Hubo dos emisiones idénticas de 1000 unidades. Cada una tiene su propio messageId, porque el paquete lleva un nonce distinto.",
   },
   4: {
     title: "Espejar en Solana",
     explain:
       "Ethereum ya emitió. Los relayers firman el mensaje ISSUE y Solana acuña las unidades Token-2022. El suministro del mint tiene que coincidir con el circulante de Ethereum.",
-    fact: "El messageId identifica el mensaje y no tiene página en el explorador. La transacción apply_issue, que aplicó la emisión de las 16:08 UTC y acuñó 1000 unidades, sí se abre en el explorador de Solana.",
+    fact: "El messageId identifica el mensaje y no tiene página en el explorador. Cada apply_issue acuñó 1000 unidades y sí se abre en el explorador de Solana.",
   },
   5: {
     title: "Cuadre de suministros (I2)",
     explain:
-      "El cuadre de suministros (I2) compara el circulante de Ethereum con el suministro emitido en Solana. En este laboratorio, cuatro emisiones posteriores de 1000 unidades llevaron Ethereum a 5000, pero repitieron el mismo messageId y Solana quedó en 1000. El 2026-12-24 el administrador del programa acuñó 4000 unidades en Solana como ajuste de laboratorio.",
+      "El cuadre de suministros (I2) compara el circulante de Ethereum con el suministro emitido en Solana. Las dos emisiones idénticas de 1000 unidades se aplicaron las dos en Solana, sin un ajuste manual.",
     fact: "El cuadre se ve en verde solo si las dos lecturas on-chain coinciden; si no coinciden, se ve en rojo. La lectura en vivo de abajo es la que manda.",
   },
   6: {
     title: "Venta contra pago (DvP)",
     explain:
       "Vendedor y comprador firman en Phantom: el título y los Lab USD entran a un depósito en garantía. Después, el puente lleva la solicitud TRANSFER_REQUEST a Ethereum.",
-    fact: "En esta prueba se depositaron 5 unidades del título y 5 Lab USD en Solana Devnet. La solicitud quedó en Solana y no se entregó a Ethereum.",
+    fact: "La compraventa tiene cuatro transacciones: el depósito en Solana, la entrega en Ethereum, la decisión del operador y la liquidación en Solana.",
   },
   7: {
     title: "Reenvío rechazado",
@@ -74,31 +74,31 @@ const en: Record<TourStepId, TourStepCopy> = {
     title: "Certify the title",
     explain:
       "Before issuance, two certifiers record the lot's existence and registry status. The certification quorum must still be active.",
-    fact: "Without an active certification, the contract rejects issuance. Both lot certifications were recorded on Sepolia before the first issuance. The holder's identity registration is a separate step, done later.",
+    fact: "Without an active certification, the contract rejects issuance. Seller and buyer identity were registered first. Both lot certifications were then recorded before the first issuance.",
   },
   3: {
     title: "Issue on Ethereum",
     explain:
       "The issuer issues units to the holder. Ethereum increases circulating supply and appends a chained ledger entry.",
-    fact: "The first issuance of 1000 units on Sepolia is the evidence that supply originated on Ethereum. The issuance from the interface is a separate, later one.",
+    fact: "There were two identical issuances of 1000 units. Each one has its own messageId, because the packet carries a different nonce.",
   },
   4: {
     title: "Mirror on Solana",
     explain:
       "Ethereum already issued. Relayers sign the ISSUE message and Solana mints the Token-2022 units. Mint supply must match Ethereum circulating supply.",
-    fact: "The messageId identifies the message and has no explorer page. The apply_issue transaction, which applied the 16:08 UTC issuance and minted 1000 units, does open on the Solana explorer.",
+    fact: "The messageId identifies the message and has no explorer page. Each apply_issue minted 1000 units and does open on the Solana explorer.",
   },
   5: {
     title: "Supply reconciliation (I2)",
     explain:
-      "Supply reconciliation (I2) compares Ethereum circulating supply with Solana issued supply. In this lab, four later issuances of 1000 units took Ethereum to 5000, but they reused the same messageId and Solana stayed at 1000. On 2026-12-24 the program administrator minted 4000 units on Solana as a lab adjustment.",
+      "Supply reconciliation (I2) compares Ethereum circulating supply with Solana issued supply. Both identical issuances of 1000 units were applied on Solana, with no manual adjustment.",
     fact: "The reconciliation looks green only when the two on-chain reads match; if they diverge, it looks red. The live reading below is what counts.",
   },
   6: {
     title: "Delivery-versus-payment sale (DvP)",
     explain:
       "Seller and buyer sign in Phantom: title and Lab USD enter escrow. Then the bridge carries the TRANSFER_REQUEST to Ethereum.",
-    fact: "In this test, 5 title units and 5 Lab USD were escrowed on Solana Devnet. The request stayed on Solana and was not delivered to Ethereum.",
+    fact: "The trade has four transactions: the Solana escrow, the Ethereum delivery, the operator decision, and the Solana settlement.",
   },
   7: {
     title: "Rejected replay",

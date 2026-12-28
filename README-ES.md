@@ -16,13 +16,16 @@ Rutas del demo publicado:
 - Verificador: [https://demo.rastrahm.site/verificador](https://demo.rastrahm.site/verificador)
 - Puente: [https://demo.rastrahm.site/puente](https://demo.rastrahm.site/puente)
 
-## Estado (v1 lab · 2026-11-23)
+## Estado (v1 lab · 2026-12-28)
 
 | Fase | Estado |
 |------|--------|
 | BOOT → **SOLV** | ✅ Cerradas |
 | D1–D14 | ✅ Cerradas |
-| `make check` | ✅ Verde |
+| Protocolo v2 en Sepolia + Solana Devnet | ✅ I2 **2000 / 2000** |
+| Demo publicada | Todavía sirve el despliegue anterior hasta una publicación nueva |
+
+Laboratorio: Sepolia + Solana Devnet, sin mainnet ni activo legal real.
 
 Autorización: no se codea una fase sin `Autorizo Fase <ID>`.
 

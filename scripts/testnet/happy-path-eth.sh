@@ -11,10 +11,10 @@ source secrets/forge.env
 source .env
 set +a
 
-IDENTITY="${IDENTITY:-0x2525Db5706d4547B93cF2b608c9809bE2a887EE9}"
-ATTEST="${ATTEST:-0x29Ac990fBc054afab565c0270Ae324e48D70603a}"
-TITLES="${TITLES:-0x27fE06348f6937f0f980790EC6963633f2D22F2a}"
-ENDPOINT="${ENDPOINT:-0x577f3B58DF21357ED4F8AF6631d2017FAeE38389}"
+IDENTITY="${IDENTITY:-$(python3 -c "import json;print(json.load(open('shared/deployments/sepolia-devnet.json'))['ethereum']['identityRegistry'])")}"
+ATTEST="${ATTEST:-$(python3 -c "import json;print(json.load(open('shared/deployments/sepolia-devnet.json'))['ethereum']['attestationRegistry'])")}"
+TITLES="${TITLES:-$(python3 -c "import json;print(json.load(open('shared/deployments/sepolia-devnet.json'))['ethereum']['titleRegistry'])")}"
+ENDPOINT="${ENDPOINT:-$(python3 -c "import json;print(json.load(open('shared/deployments/sepolia-devnet.json'))['ethereum']['bridgeEndpoint'])")}"
 ASSET_ID="${BRIDGE_ASSET_ID}"
 HOLDER="0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 EXPIRY=$(( $(date +%s) + 365*24*3600 ))

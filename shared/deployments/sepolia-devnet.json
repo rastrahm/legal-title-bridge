@@ -1,28 +1,43 @@
 {
   "network": "sepolia-devnet",
   "ethereum": {
-    "identityRegistry": "0x2525Db5706d4547B93cF2b608c9809bE2a887EE9",
-    "attestationRegistry": "0x29Ac990fBc054afab565c0270Ae324e48D70603a",
-    "titleRegistry": "0x27fE06348f6937f0f980790EC6963633f2D22F2a",
-    "bridgeEndpoint": "0x577f3B58DF21357ED4F8AF6631d2017FAeE38389"
+    "identityRegistry": "0xd21d6fee415Cc4BECE233e339B33AFd6B67cF8d5",
+    "attestationRegistry": "0xc3C7C2D78c02c203AfdBbaA234fa4078a776cDb7",
+    "titleRegistry": "0xF3631372e44c95118010635633Da711b0f823cB8",
+    "bridgeEndpoint": "0x9788b6c1c6A679717E91528b211066485c688201"
   },
   "solana": {
-    "programId": "2DvHn2Hxj3HFsbn2iDuBGL4TQAzTomcVCsDTPoZ2h1JL",
-    "configPda": "A9j9D6XGUC94SLcpGhK8AyCJReyVu6oGKdD1QRdDm4KU",
-    "deploySignature": "3p6c8VYq3Frt98aSPNuyHPywXos5RKWgg2wBZcY4mhq7nEEx3uP1wRzEDQpzF5vtT3r2TZKncz1caDASh5DN7bLn",
-    "initializeConfigSignature": "5D8wpCxE9KPtyEzrthXqDDW7p6gsK23KEY6wTB2vMHLGnZ9Rqd4KBQDPyeFVdBrajmRrnrUUH8wLKEn4ux1wzSx1",
-    "notes": "Redeployed 2026-11-21 after quorum secp256k1 eth_address_offset fix (closed prior H4fc36…)."
+    "programId": "CUh3m9nzdH9aEfXg9pJLhtSFZf4yHVsbyHTQNPMHRKS",
+    "configPda": "7pVEakWWhegtkVgnodgq7fpW2n16qcm4K4dHxKrYy6vz",
+    "deploySignature": "371gqyiMPAE7dWwJq2u4qNrseNr5LPmkaiBSiEuxzv8d6zZEbevbBXRpyXtmyurKB5m2C1EGoUqnftvziYqzzUC4",
+    "initializeConfigSignature": "5VcHyoLYR7Cd2zTbDEAhi6qs5NSSQoMAwkY1zavtZKGZEobXKzpZYoSKR7zeKR226muMsCPCtRBjb26cKt6wyzv7",
+    "initializeAssetSignature": "MQKdEEng83WHn5fUrKu52weuyiLuVec6RBDmSSBbeNvFVncBnAgJRXM7wqinsRwhTWVuTYSkGHkHkbNJch3NS95",
+    "notes": "Protocol v2 redeploy 2026-12-28 (sBPF v3). Closed prior program 2DvHn2Hxj3HFsbn2iDuBGL4TQAzTomcVCsDTPoZ2h1JL. Quorum 2-of-3, epoch 1."
   },
   "evidence": {
-    "issueTx": "0x8c8a9eafe8ac22e70f4480c0aa5e3350446e6045cdfece689b21429f8518a29c",
-    "issueMessageId": "0xad678faa8fec83d76039c4c6a7eae7b18f546fe5c61c361a28fbc19389766cf0",
-    "p1First": "0x507565a45312f3cf63cc4fa537948ead80328dbbc0640391cdc2c99725d78736",
-    "p1ReplayRejected": true,
-    "r5bBadSigRejected": true,
-    "p3UnauthorizedTransferPath": true,
-    "applyIssue": "4LJ1jKZJWcSNzQeiKa2KNweMPxsGuNFqDLoXdFzZdQexJ3b1f1QtjByi8n6MNUQES1WkF1BFx6i3TrTYgwY1tN8c",
-    "applyIssueDestinationAmount": "1000",
-    "mint": "6HDbgKmdmoBhLjfVNciZiV4tVYDqyTL3LK9Ei6qtQZMU",
-    "extatkShortlist": "secrets/deploy/extatk-shortlist.json"
+    "issueTx": "0xde92cc73a192b19f8f170efe25207c73ab644f7938509f3fed98fb46b80ce708",
+    "issueMessageId": "0x9944f502ea148a474bfbf32126e4418af8b51d952fd9c307f61c5f60dcf3af76",
+    "issueSecondTx": "0x8b763338480cc187f101a04cd0a9fc591b92a27f16e6317eaa134a61ee1c2571",
+    "issueSecondMessageId": "0xb3d465a67c84e8ca4be9413c169186c92d4f4bb96b057845b330a5652062379c",
+    "applyIssue": "2xXAxhjCkLcd91w5V3BJXpKfWaJxv1zR2HALzqvVxBeUZnUpE8DARKZzz5pAgpeuY13hnpG2AuKcR5BiYoHjnU7u",
+    "applyIssueSecond": "HAd37LcxxXCjynuVjh1J15ruB8PaocpqLTmsbxtRfTJ6CrismwwsJ38MecBDLm2tkgqQhEex2qszX2JGMuASqDT",
+    "applyIssueDestinationAmount": "2000",
+    "p1First": "0x6cc8de7fe2a1389ac57b6de32fd0c0bf205890650f406af6b7c29a634bdf1cac",
+    "p1ReplayRejected": "0x7cf6e22810ed81dbebff7748654fe98f8851e1455c5861efefb6afbc3f5a38a6",
+    "r5bBadSigRejected": "0x246870c4858b17711d1001aaec23eff923ae7f84bec708b1b648cf2f04e0abf2",
+    "dvpEscrow": "KzqMtjHmZ9ZeESEvinNyyvHKLXh8QshWaCKzE7egYTQ49u4PoRSko8THQisAGUkVYNFAzadT2FV4piGbGD1xcKk",
+    "dvpDecide": "0xbf6f4a89b8e0729c5ad8ac20c8608b55f570a571b6f683de928eee4eb93c826f",
+    "dvpApply": "5oSZsDJ5b3FTpJDh4fqn3B7S49d8LnpYEw4Ti9Zcen1cniNL5obxnnjgxp4oHGTST8CkZkeE5ZofJktG2BoWRctx",
+    "mint": "J3xdv4fhUvfXasBdnWHTZCGLTgk3RBKNPMQxYkktruFz",
+    "seller": "BQuihfSXji9KprTPNq41yMsuM2MeZiTMzMoJMhip2otR",
+    "buyer": "H6rGkkR2iRhDKnso4nMRwXHhLHa2gxQ1KQNF6RVkXAzn"
+  },
+  "txs": {
+    "identityRegistry": "0x078114d9f15c95345e3a0d9b0080bcb822bc6d704e57a964c30b092b999afd5d",
+    "attestationRegistry": "0xd5a205f762cf48bf692535c655f0b16c992ff49745fe8313dffccdd0672d0e3d",
+    "titleRegistry": "0xf556d3e74bbeba5ddbcc70f9a9eef1d2598d2abb7882dfa8c8840298bf751502",
+    "bridgeEndpoint": "0xe01b38801a9219c86808a685b77fcc6f07b8b664c481495bb326a44fb3dc4d93",
+    "setTitleRegistry": "0x8f2b5c98bff9114bf8607f0e1cd1c3ae91ecdb16816c182ce30dd0fe6ae174b6",
+    "setBridgeEndpoint": "0xea4a7e6011436449f2971bd62e1346a8c619cb0633ce184d015fc55f82958ff9"
   }
 }

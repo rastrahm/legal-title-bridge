@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   localeFromAcceptLanguage,
+  openGraphUrl,
   parseLocaleSource,
   resolveLocale,
 } from "./locale";
@@ -40,5 +41,17 @@ describe("resolveLocale", () => {
   it("parses the forwarded source", () => {
     expect(parseLocaleSource("query")).toBe("query");
     expect(parseLocaleSource("other")).toBeNull();
+  });
+});
+
+describe("openGraphUrl", () => {
+  const site = "https://demo.rastrahm.site";
+  it("keeps an explicit ?lang= parameter", () => {
+    expect(openGraphUrl(site, resolveLocale({ query: "es" }))).toBe(`${site}/?lang=es`);
+    expect(openGraphUrl(site, resolveLocale({ query: "en" }))).toBe(`${site}/?lang=en`);
+  });
+  it("omits lang when it was not in the query", () => {
+    expect(openGraphUrl(site, resolveLocale({ cookie: "es" }))).toBe(site);
+    expect(openGraphUrl(site, resolveLocale({ query: "fr" }))).toBe(site);
   });
 });

@@ -50,6 +50,7 @@ pub fn handler(ctx: Context<InitializeConfig>, params: InitializeConfigParams) -
     config.local_chain_id = params.local_chain_id;
     config.remote_chain_id = params.remote_chain_id;
     config.epoch = 1;
+    config.outbound_nonce = 0;
     config.threshold = params.threshold;
     config.relayer_count = n as u8;
     config.relayers = [[0u8; 20]; MAX_RELAYERS];

@@ -75,3 +75,11 @@ export function resolveLocale(input: ResolveLocaleInput): ResolvedLocale {
     source: "browser",
   };
 }
+
+/** Open Graph URL; keeps `?lang=` when the request chose the locale explicitly. */
+export function openGraphUrl(siteUrl: string, resolved: ResolvedLocale): string {
+  if (resolved.source !== "query") return siteUrl;
+  const url = new URL(siteUrl);
+  url.searchParams.set(LOCALE_QUERY_PARAM, resolved.locale);
+  return url.toString();
+}

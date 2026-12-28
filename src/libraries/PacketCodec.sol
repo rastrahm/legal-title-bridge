@@ -18,21 +18,22 @@ struct Packet {
     uint64 dstChain;
     bytes32 emitter;
     uint64 epoch;
+    uint64 nonce;
     MsgType msgType;
     bytes payload;
 }
 
 /// @title PacketCodec
-/// @notice Canonical encode/decode, messageId and signingDigest for LTB v1.
+/// @notice Canonical encode/decode, messageId and signingDigest for LTB v2.
 /// @dev Wire is big-endian packed; must match codec.rs and shared/codec.ts (C5).
 library PacketCodec {
-    uint8 internal constant PACKET_VERSION = 1;
-    uint256 internal constant HEADER_SIZE = 62;
+    uint8 internal constant PACKET_VERSION = 2;
+    uint256 internal constant HEADER_SIZE = 70;
 
     /// @notice Domain tag used in signingDigest (D11).
-    /// @dev keccak256("LegalTitleBridge.Packet.v1")
+    /// @dev keccak256("LegalTitleBridge.Packet.v2")
     function domainTag() internal pure returns (bytes32) {
-        return keccak256(bytes("LegalTitleBridge.Packet.v1"));
+        return keccak256(bytes("LegalTitleBridge.Packet.v2"));
     }
 
     /// @notice Encodes a packet to canonical wire bytes.
@@ -59,8 +60,9 @@ library PacketCodec {
         uint64 dstChain = packet.dstChain;
         bytes32 emitter = packet.emitter;
         uint64 epoch = packet.epoch;
+        uint64 nonce = packet.nonce;
 
-        // Write fixed-width big-endian fields without overflowing the 62-byte header.
+        // Write fixed-width big-endian fields without overflowing the 70-byte header.
         assembly ("memory-safe") {
             let dest := add(data, 0x20)
             mstore8(dest, version)
@@ -76,10 +78,13 @@ library PacketCodec {
             mstore(0x00, shl(192, epoch))
             mcopy(add(dest, 49), 0x00, 8)
 
-            mstore8(add(dest, 57), mt)
+            mstore(0x00, shl(192, nonce))
+            mcopy(add(dest, 57), 0x00, 8)
+
+            mstore8(add(dest, 65), mt)
 
             mstore(0x00, shl(224, payloadLen))
-            mcopy(add(dest, 58), 0x00, 4)
+            mcopy(add(dest, 66), 0x00, 4)
 
             if payloadLen {
                 mcopy(add(dest, HEADER_SIZE), add(payload, 0x20), payloadLen)
@@ -100,6 +105,7 @@ library PacketCodec {
         uint64 dstChain;
         bytes32 emitter;
         uint64 epoch;
+        uint64 nonce;
         uint8 mt;
         uint32 payloadLen;
 
@@ -110,8 +116,9 @@ library PacketCodec {
             dstChain := shr(192, mload(add(p, 9)))
             emitter := mload(add(p, 17))
             epoch := shr(192, mload(add(p, 49)))
-            mt := byte(0, mload(add(p, 57)))
-            payloadLen := shr(224, mload(add(p, 58)))
+            nonce := shr(192, mload(add(p, 57)))
+            mt := byte(0, mload(add(p, 65)))
+            payloadLen := shr(224, mload(add(p, 66)))
         }
 
         if (version != PACKET_VERSION) {
@@ -137,6 +144,7 @@ library PacketCodec {
             dstChain: dstChain,
             emitter: emitter,
             epoch: epoch,
+            nonce: nonce,
             msgType: MsgType(mt),
             payload: payload
         });

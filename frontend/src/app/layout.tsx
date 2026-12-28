@@ -8,6 +8,7 @@ import {
   LOCALE_HEADER,
   LOCALE_SOURCE_HEADER,
   LOCALE_STORAGE_KEY,
+  openGraphUrl,
   parseLocale,
   parseLocaleSource,
   resolveLocale,
@@ -38,7 +39,8 @@ async function requestLocale(): Promise<ResolvedLocale> {
 
 /** Localized page metadata with Open Graph and Twitter cards. */
 export async function generateMetadata(): Promise<Metadata> {
-  const { locale } = await requestLocale();
+  const resolved = await requestLocale();
+  const { locale } = resolved;
   const dict = t(locale);
   const title = dict.metaTitle;
   const description = dict.metaDescription;
@@ -50,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
       type: "website",
       title,
       description,
-      url: SITE_URL,
+      url: openGraphUrl(SITE_URL, resolved),
       siteName: dict.brand,
       locale: locale === "es" ? "es_ES" : "en_US",
       alternateLocale: [locale === "es" ? "en_US" : "es_ES"],

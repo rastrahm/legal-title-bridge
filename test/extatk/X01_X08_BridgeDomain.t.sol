@@ -138,14 +138,14 @@ contract X01_X08_BridgeDomainTest is BridgePacketHelpers {
     // -------------------------------------------------------------------------
 
     /// @notice Attacker mutates one byte of an already-signed wire packet.
-    /// Step: take valid wire, flip byte at offset 62 (first payload byte), reuse sigs.
+    /// Step: take valid wire, flip byte at offset 70 (first payload byte), reuse sigs.
     /// Expected: InvalidQuorum — digest mismatch, signatures no longer valid.
     /// Verdict: bloqueado
     function test_X2_mutatedPayload_revertInvalidQuorum() public {
         (bytes memory wire, bytes[] memory sigs) = _buildValidInbound(keccak256("x2"), 100);
 
-        // Flip the first byte of the payload (header = 62 bytes).
-        wire[62] ^= 0xFF;
+        // Flip the first byte of the payload (header = 70 bytes).
+        wire[PacketCodec.HEADER_SIZE] ^= 0xFF;
 
         vm.prank(attacker);
         vm.expectRevert(BridgeErrors.InvalidQuorum.selector);

@@ -2,16 +2,20 @@ import { keccak256, getBytes, hexlify, toUtf8Bytes } from 'ethers';
 
 /** Canonical LTB packet codec — must match PacketCodec.sol and codec.rs (C5). */
 
-export const PACKET_VERSION = 1;
-export const HEADER_SIZE = 62;
-export const DOMAIN_TAG_STRING = 'LegalTitleBridge.Packet.v1';
+export const PACKET_VERSION = 2;
+export const HEADER_SIZE = 70;
+/** Offset of the big-endian uint64 nonce inside the header. */
+export const NONCE_OFFSET = 57;
+export const DOMAIN_TAG_STRING = 'LegalTitleBridge.Packet.v2';
 
-export enum MsgType {
-  ISSUE = 0,
-  TRANSFER_REQUEST = 1,
-  TRANSFER_DECISION = 2,
-  FORCED_TRANSFER = 3,
-}
+/** Plain object (not a TS enum) so Node 22 type stripping can load this module. */
+export const MsgType = {
+  ISSUE: 0,
+  TRANSFER_REQUEST: 1,
+  TRANSFER_DECISION: 2,
+  FORCED_TRANSFER: 3,
+} as const;
+export type MsgType = (typeof MsgType)[keyof typeof MsgType];
 
 export type Packet = {
   version: number;
@@ -19,6 +23,7 @@ export type Packet = {
   dstChain: bigint;
   emitter: Uint8Array; // 32 bytes
   epoch: bigint;
+  nonce: bigint;
   msgType: MsgType;
   payload: Uint8Array;
 };
@@ -67,9 +72,10 @@ export function encode(packet: Packet): Uint8Array {
   writeU64BE(data, 9, packet.dstChain);
   data.set(packet.emitter, 17);
   writeU64BE(data, 49, packet.epoch);
-  data[57] = packet.msgType;
-  writeU32BE(data, 58, packet.payload.length);
-  data.set(packet.payload, 62);
+  writeU64BE(data, NONCE_OFFSET, packet.nonce);
+  data[65] = packet.msgType;
+  writeU32BE(data, 66, packet.payload.length);
+  data.set(packet.payload, HEADER_SIZE);
   return data;
 }
 
@@ -77,16 +83,16 @@ export function decode(data: Uint8Array): Packet {
   if (data.length < HEADER_SIZE) {
     throw new Error('InvalidPacket: too short');
   }
-  // Length already ≥ HEADER_SIZE — indices 0 and 57 are in range.
+  // Length already ≥ HEADER_SIZE — indices 0 and 65 are in range.
   const version = data[0]!;
   if (version !== PACKET_VERSION) {
     throw new Error(`UnsupportedVersion(${version})`);
   }
-  const msgTypeRaw = data[57]!;
+  const msgTypeRaw = data[65]!;
   if (msgTypeRaw > MsgType.FORCED_TRANSFER) {
     throw new Error(`UnsupportedMsgType(${msgTypeRaw})`);
   }
-  const payloadLen = readU32BE(data, 58);
+  const payloadLen = readU32BE(data, 66);
   if (data.length !== HEADER_SIZE + payloadLen) {
     throw new Error('InvalidPacket: length mismatch');
   }
@@ -96,8 +102,9 @@ export function decode(data: Uint8Array): Packet {
     dstChain: readU64BE(data, 9),
     emitter: data.slice(17, 49),
     epoch: readU64BE(data, 49),
+    nonce: readU64BE(data, NONCE_OFFSET),
     msgType: msgTypeRaw as MsgType,
-    payload: data.slice(62),
+    payload: data.slice(HEADER_SIZE),
   };
 }
 
@@ -129,6 +136,29 @@ export function signingDigestFromParts(
   epoch: bigint,
   mid: Uint8Array,
 ): Uint8Array {
+  return getBytes(keccak256(preimageFromParts(version, srcChain, dstChain, emitter, epoch, mid)));
+}
+
+/** 121-byte preimage whose keccak256 is `signingDigest`. */
+export function signingPreimage(packet: Packet): Uint8Array {
+  return preimageFromParts(
+    packet.version,
+    packet.srcChain,
+    packet.dstChain,
+    packet.emitter,
+    packet.epoch,
+    messageId(packet),
+  );
+}
+
+function preimageFromParts(
+  version: number,
+  srcChain: bigint,
+  dstChain: bigint,
+  emitter: Uint8Array,
+  epoch: bigint,
+  mid: Uint8Array,
+): Uint8Array {
   const buf = new Uint8Array(121);
   buf.set(domainTag(), 0);
   buf[32] = version;
@@ -137,7 +167,7 @@ export function signingDigestFromParts(
   buf.set(emitter, 49);
   writeU64BE(buf, 81, epoch);
   buf.set(mid, 89);
-  return getBytes(keccak256(buf));
+  return buf;
 }
 
 export function toHex(bytes: Uint8Array): string {

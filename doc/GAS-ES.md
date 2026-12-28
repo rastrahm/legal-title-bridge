@@ -18,7 +18,7 @@ forge snapshot
 # o comprobar regresiones: forge snapshot --check
 ```
 
-**Fecha baseline:** 2026-11-23 (SOLV / sync docs)  
+**Fecha baseline:** 2026-12-28 (nonce del protocolo v2)  
 **Snapshot:** `.gas-snapshot` (`test/gas/HotPath.gas.t.sol` + rutas EXTATK de puente)  
 **Optimizer:** `optimizer_runs = 10_000`, `via_ir = true`, solc `0.8.37`, EVM Cancun (`foundry.toml`)  
 **Nota:** `forge snapshot --match-contract HotPathGasTest` solo reescribe `.gas-snapshot` con esos tests; hay que fusionar o re-correr un snapshot más amplio si deben conservarse las filas EXTATK.
@@ -29,19 +29,19 @@ forge snapshot
 
 | Path | Test | Gas (snapshot) | Notas |
 |------|------|----------------|-------|
-| `issue` | `testGas_issue` | **160 929** | Emisión + `ISSUE` outbound (−78 vs pre-REF-2: `_emitOutboundIfWired`) |
-| `submitInbound` | `testGas_submitInbound` | **246 836** | Quórum + marca `MessageIdSet` + dispatch `TRANSFER_REQUEST` |
-| `decide` | `testGas_decide` | **161 003** | Aprobación + asiento + `TRANSFER_DECISION` (−61 vs pre-REF-2) |
+| `issue` | `testGas_issue` | **164 376** | Emisión + `ISSUE` outbound (−78 vs pre-REF-2: `_emitOutboundIfWired`) |
+| `submitInbound` | `testGas_submitInbound` | **269 643** | Quórum + marca `MessageIdSet` + dispatch `TRANSFER_REQUEST` |
+| `decide` | `testGas_decide` | **164 351** | Aprobación + asiento + `TRANSFER_DECISION` (−61 vs pre-REF-2) |
 | `rotate` | `testGas_rotate` | **56 433** | `executeRotateRelayers` tras timelock (propose/warp en `setUp`) |
-| flow limit | `testGas_flowLimitConsume` | **41 080** | `ISSUE` outbound consumiendo el limitador de ventana 24 h |
+| flow limit | `testGas_flowLimitConsume` | **44 527** | `ISSUE` outbound consumiendo el limitador de ventana 24 h |
 
 ### Rutas EXTATK / borde relacionadas (mismo `.gas-snapshot`)
 
 | Path | Gas | Notas |
 |------|-----|-------|
-| `test_X7_flowWindowFragmentation_revertFlowLimit` | **1 101 978** | ISSUE troceado hasta tope de ventana (path de revert) |
-| `test_X4_oldEpochAfterRotation_revertWrongDomain` | **177 216** | Época vieja tras rotación |
-| `test_X3_replayWithDifferentMsgType_revertAlreadyProcessed` | **298 643** | Replay / I3 |
+| `test_X7_flowWindowFragmentation_revertFlowLimit` | **1 238 443** | ISSUE troceado hasta tope de ventana (path de revert) |
+| `test_X4_oldEpochAfterRotation_revertWrongDomain` | **177 524** | Época vieja tras rotación |
+| `test_X3_replayWithDifferentMsgType_revertAlreadyProcessed` | **321 479** | Replay / I3 |
 
 > La preparación de los hot paths vive en `setUp` para que el gas por test de Foundry refleje la llamada medida. Los números cambian con compilador/OZ; regenerar tras cambios materiales en `src/`.
 

@@ -2,9 +2,11 @@
 
 use anchor_lang::solana_program::keccak;
 
-pub const PACKET_VERSION: u8 = 1;
-pub const HEADER_SIZE: usize = 62;
-pub const DOMAIN_TAG_STRING: &str = "LegalTitleBridge.Packet.v1";
+pub const PACKET_VERSION: u8 = 2;
+pub const HEADER_SIZE: usize = 70;
+/// Offset of the big-endian u64 nonce inside the header.
+pub const NONCE_OFFSET: usize = 57;
+pub const DOMAIN_TAG_STRING: &str = "LegalTitleBridge.Packet.v2";
 
 #[repr(u8)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -34,6 +36,7 @@ pub struct Packet {
     pub dst_chain: u64,
     pub emitter: [u8; 32],
     pub epoch: u64,
+    pub nonce: u64,
     pub msg_type: MsgType,
     pub payload: Vec<u8>,
 }
@@ -67,9 +70,10 @@ pub fn encode(packet: &Packet) -> Result<Vec<u8>, CodecError> {
     data[9..17].copy_from_slice(&packet.dst_chain.to_be_bytes());
     data[17..49].copy_from_slice(&packet.emitter);
     data[49..57].copy_from_slice(&packet.epoch.to_be_bytes());
-    data[57] = mt;
-    data[58..62].copy_from_slice(&(packet.payload.len() as u32).to_be_bytes());
-    data[62..].copy_from_slice(&packet.payload);
+    data[57..65].copy_from_slice(&packet.nonce.to_be_bytes());
+    data[65] = mt;
+    data[66..70].copy_from_slice(&(packet.payload.len() as u32).to_be_bytes());
+    data[HEADER_SIZE..].copy_from_slice(&packet.payload);
     Ok(data)
 }
 
@@ -86,9 +90,10 @@ pub fn decode(data: &[u8]) -> Result<Packet, CodecError> {
     let mut emitter = [0u8; 32];
     emitter.copy_from_slice(&data[17..49]);
     let epoch = u64::from_be_bytes(data[49..57].try_into().unwrap());
-    let mt_raw = data[57];
+    let nonce = u64::from_be_bytes(data[57..65].try_into().unwrap());
+    let mt_raw = data[65];
     let msg_type = MsgType::from_u8(mt_raw).ok_or(CodecError::UnsupportedMsgType(mt_raw))?;
-    let payload_len = u32::from_be_bytes(data[58..62].try_into().unwrap()) as usize;
+    let payload_len = u32::from_be_bytes(data[66..70].try_into().unwrap()) as usize;
     if data.len() != HEADER_SIZE + payload_len {
         return Err(CodecError::InvalidPacket);
     }
@@ -98,8 +103,9 @@ pub fn decode(data: &[u8]) -> Result<Packet, CodecError> {
         dst_chain,
         emitter,
         epoch,
+        nonce,
         msg_type,
-        payload: data[62..].to_vec(),
+        payload: data[HEADER_SIZE..].to_vec(),
     })
 }
 
@@ -164,24 +170,50 @@ mod tests {
     fn domain_tag_matches_spec() {
         assert_eq!(
             domain_tag(),
-            keccak::hash(b"LegalTitleBridge.Packet.v1").to_bytes()
+            keccak::hash(b"LegalTitleBridge.Packet.v2").to_bytes()
         );
     }
 
     #[test]
     fn roundtrip_sample() {
         let p = Packet {
-            version: 1,
+            version: PACKET_VERSION,
             src_chain: 31337,
             dst_chain: 100001,
             emitter: [0x11; 32],
             epoch: 1,
+            nonce: 1,
             msg_type: MsgType::Issue,
             payload: vec![0u8; 96],
         };
         let wire = encode(&p).unwrap();
         let d = decode(&wire).unwrap();
         assert_eq!(d, p);
+    }
+
+    #[test]
+    fn rejects_v1_and_binds_nonce() {
+        let mut p = Packet {
+            version: PACKET_VERSION,
+            src_chain: 31337,
+            dst_chain: 100001,
+            emitter: [0x11; 32],
+            epoch: 1,
+            nonce: 0x0102_0304_0506_0708,
+            msg_type: MsgType::Issue,
+            payload: vec![0u8; 96],
+        };
+        let mut wire = encode(&p).unwrap();
+        assert_eq!(wire.len(), 70 + 96);
+        assert_eq!(
+            &wire[NONCE_OFFSET..NONCE_OFFSET + 8],
+            &[1, 2, 3, 4, 5, 6, 7, 8]
+        );
+        let first = message_id(&p).unwrap();
+        p.nonce += 1;
+        assert_ne!(first, message_id(&p).unwrap());
+        wire[0] = 1;
+        assert_eq!(decode(&wire), Err(CodecError::UnsupportedVersion(1)));
     }
 
     #[test]

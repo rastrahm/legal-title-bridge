@@ -48,4 +48,8 @@ pub enum MirrorError {
     EscrowCourtMismatch,
     #[msg("Resolution hash required")]
     MissingResolutionHash,
+    #[msg("Packet nonce must be non-zero")]
+    ZeroNonce,
+    #[msg("Packet nonce already used")]
+    NonceAlreadyUsed,
 }

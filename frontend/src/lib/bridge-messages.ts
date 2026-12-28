@@ -179,5 +179,8 @@ export function selectedRowForStep(
   step: number,
 ): string | null {
   const key = `evidence:${evidenceRowForStep(step)}`;
-  return rows.some((r) => r.key === key) ? key : null;
+  if (rows.some((r) => r.key === key)) return key;
+  // Step 8 highlights the first issuance even when rows come from the relayer.
+  if (step === 8) return rows.find((r) => r.msgType === "ISSUE")?.key ?? null;
+  return null;
 }

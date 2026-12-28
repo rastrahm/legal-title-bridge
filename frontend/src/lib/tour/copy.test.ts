@@ -18,11 +18,13 @@ describe("getTourStepCopy", () => {
     }
   });
 
-  it("teaches the I2 rule on step 5 without claiming Solana still has 1000", () => {
+  it("teaches the I2 rule on step 5 without a manual supply adjustment", () => {
     const es = getTourStepCopy(5, "es");
     const en = getTourStepCopy(5, "en");
-    expect(es.fact).not.toMatch(/Solana 1000|Solana muestra 1000/i);
-    expect(en.fact).not.toMatch(/Solana 1000|Solana shows 1000/i);
+    expect(es.explain).not.toMatch(/mint_to_holder|4000|5000/i);
+    expect(en.explain).not.toMatch(/mint_to_holder|4000|5000/i);
+    expect(es.explain).toMatch(/sin un ajuste manual/);
+    expect(en.explain).toMatch(/no manual adjustment/);
     expect(es.fact).toMatch(/verde|rojo/i);
     expect(en.fact).toMatch(/green|red/i);
   });

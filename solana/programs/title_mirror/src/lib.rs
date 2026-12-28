@@ -15,7 +15,7 @@ pub mod state;
 
 pub use instructions::*;
 
-declare_id!("2DvHn2Hxj3HFsbn2iDuBGL4TQAzTomcVCsDTPoZ2h1JL");
+declare_id!("CUh3m9nzdH9aEfXg9pJLhtSFZf4yHVsbyHTQNPMHRKS");
 
 #[program]
 pub mod title_mirror {
@@ -41,10 +41,6 @@ pub mod title_mirror {
         decimals: u8,
     ) -> Result<()> {
         instructions::initialize_asset::handler(ctx, asset_id, decimals)
-    }
-
-    pub fn mint_to_holder(ctx: Context<MintToHolder>, amount: u64) -> Result<()> {
-        instructions::mint_to_holder::handler(ctx, amount)
     }
 
     pub fn apply_issue(

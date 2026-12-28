@@ -12,7 +12,7 @@ source secrets/forge.env
 source .env
 set +a
 
-ENDPOINT="${ENDPOINT:-0x577f3B58DF21357ED4F8AF6631d2017FAeE38389}"
+ENDPOINT="${ENDPOINT:-$(python3 -c "import json;print(json.load(open('shared/deployments/sepolia-devnet.json'))['ethereum']['bridgeEndpoint'])")}"
 mkdir -p secrets/deploy
 
 ADMIN_PK=$(python3 -c "import json;print(json.load(open('secrets/roles/admin.json'))['private_key'])")

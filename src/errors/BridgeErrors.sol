@@ -22,4 +22,6 @@ library BridgeErrors {
     error InvalidRelayerSet();
     error DuplicateSignature(address signer);
     error RoleOverlap(bytes32 roleA, bytes32 roleB);
+    error ZeroNonce();
+    error NonceAlreadyUsed(uint64 nonce);
 }

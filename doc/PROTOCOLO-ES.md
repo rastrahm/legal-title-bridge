@@ -1,4 +1,4 @@
-# Protocolo de mensajes — Legal Title Bridge v1
+# Protocolo de mensajes — Legal Title Bridge v2
 
 > 🌐 [English](./PROTOCOLO-EN.md) · **Español**
 
@@ -14,9 +14,9 @@ Comentarios en código: inglés (o bilingüe). Este documento de producto queda 
 
 | Nombre | Valor | Notas |
 |--------|-------|-------|
-| `PACKET_VERSION` | `1` | Único admitido en v1 |
-| `HEADER_SIZE` | `62` | Bytes fijos antes del payload |
-| `DOMAIN_TAG` | `keccak256("LegalTitleBridge.Packet.v1")` | Prefijo del digest de firma (D11) |
+| `PACKET_VERSION` | `2` | Único admitido; los paquetes v1 se rechazan |
+| `HEADER_SIZE` | `70` | Bytes fijos antes del payload |
+| `DOMAIN_TAG` | `keccak256("LegalTitleBridge.Packet.v2")` | Prefijo del digest de firma (D11) |
 
 ### Identificadores de cadena (`uint64`)
 
@@ -53,17 +53,30 @@ Todo entero multi-byte va en **big-endian**. Sin padding ABI entre campos del he
 | 9 | 8 | `dstChain` | `uint64` |
 | 17 | 32 | `emitter` | `bytes32` |
 | 49 | 8 | `epoch` | `uint64` |
-| 57 | 1 | `msgType` | `uint8` |
-| 58 | 4 | `payloadLen` | `uint32` |
-| 62 | N | `payload` | `bytes` |
+| 57 | 8 | `nonce` | `uint64` |
+| 65 | 1 | `msgType` | `uint8` |
+| 66 | 4 | `payloadLen` | `uint32` |
+| 70 | N | `payload` | `bytes` |
 
-`N = payloadLen`. Longitud total del paquete = `62 + N`.
+`N = payloadLen`. Longitud total del paquete = `70 + N`.
 
 Decode debe revertir si:
 
-- `data.length < 62`
-- `version != 1`
-- `data.length != 62 + payloadLen`
+- `data.length < 70`
+- `version != 2`
+- `data.length != 70 + payloadLen`
+
+### 3.1 Regla del nonce
+
+- Cada paquete saliente lleva un `nonce` asignado por su cadena de origen. El contador empieza en `1` y sube de a uno por paquete.
+- Ethereum: `BridgeEndpoint.outboundNonce`, incrementado por `emitOutbound`.
+- Solana: `Config.outbound_nonce`, incrementado por `request_transfer` y emitido como `TransferRequested.nonce`. El paquete `TRANSFER_REQUEST` que llega a Ethereum tiene que usar ese valor (`transferRequestFromEvent` en `shared/src/payloads.ts`).
+- La rotación de relayers sube `epoch`, pero nunca reinicia el contador de nonce ni el conjunto de nonces usados.
+- El destino rechaza `nonce == 0` (`ZeroNonce`) y cualquier nonce ya consumido (`NonceAlreadyUsed`), aunque el resto del paquete sea distinto. El nonce se consume solo después de verificar el quórum de relayers.
+- Ethereum guarda los nonces consumidos en `inboundNonceUsed`; Solana crea un PDA `UsedNonce` con semillas `["used_nonce", nonce_be]`.
+- La marca de `messageId` procesado se mantiene, así que reenviar el mismo paquete sigue fallando.
+
+Así, dos emisiones idénticas (mismo activo, monto y titular), o llamadas repetidas a `forcedTransfer` / `redeemInKind`, producen `messageId` distintos y ambas pueden aplicarse.
 
 ---
 
@@ -80,7 +93,7 @@ Hash de **todo** el paquete canónico (header + payload). Un cambio de un byte �
 ### `signingDigest` (relayers, D11)
 
 ```
-DOMAIN_TAG = keccak256("LegalTitleBridge.Packet.v1")
+DOMAIN_TAG = keccak256("LegalTitleBridge.Packet.v2")
 signingDigest = keccak256(
   DOMAIN_TAG || version || srcChain || dstChain || emitter || epoch || messageId
 )
@@ -99,13 +112,13 @@ Concatenación packed big-endian (misma regla que el header para enteros):
 | `messageId` | 32 |
 | **Total** | **121** |
 
-El digest **no** incluye el payload crudo: el `messageId` ya lo ata. Incluye época y emisor para bloquear replays cross-deploy / cross-set (D11).
+El digest **no** incluye el payload crudo: el `messageId` ya ata el payload y el `nonce`. Incluye época y emisor para bloquear replays cross-deploy / cross-set (D11).
 
 ---
 
 ## 5. Payloads tipados (contenido de `payload`)
 
-Codec de capa 1 trata el payload como opaco. Layouts v1 (también big-endian / fixed):
+Codec de capa 1 trata el payload como opaco. Layouts v2 (iguales a v1) (también big-endian / fixed):
 
 ### `ISSUE` (0)
 
@@ -190,6 +203,8 @@ Cada entrada incluye al menos:
 - `wire` (hex del encoding canónico)
 - `messageId` (hex 32 bytes)
 - `signingDigest` (hex 32 bytes)
+
+`issue_basic_nonce_2` es igual a `issue_basic` salvo por el nonce.
 
 Generación: `forge test --match-test test_WriteGoldenVectors -vv`  
 (escribe `test/vectors/packets.json`; el wrapper `script/GenVectors.s.sol` documenta el comando).

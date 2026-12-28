@@ -32,6 +32,12 @@ contract BridgeEndpoint is IBridgeEndpoint, AccessControl {
     uint64 public epoch;
     bool public paused;
 
+    /// @notice Nonce of the latest outbound packet. Monotonic; survives relayer rotation.
+    uint64 public outboundNonce;
+
+    /// @notice Inbound nonces already consumed.
+    mapping(uint64 => bool) public inboundNonceUsed;
+
     MessageIdSet.Data private _processed;
     FlowLimiter.Data private _flow;
 
@@ -213,6 +219,7 @@ contract BridgeEndpoint is IBridgeEndpoint, AccessControl {
         RelayerQuorum.requireValid(digest, signatures, _relayers, threshold);
 
         MessageIdSet.add(_processed, mid);
+        _consumeInboundNonce(packet.nonce);
         _dispatch(packet);
         emit InboundProcessed(mid, packet.msgType);
     }
@@ -230,19 +237,21 @@ contract BridgeEndpoint is IBridgeEndpoint, AccessControl {
             revert BridgeErrors.UnsupportedMsgType(uint8(msgType));
         }
 
+        uint64 nonce = ++outboundNonce;
         Packet memory packet = Packet({
             version: PacketCodec.PACKET_VERSION,
             srcChain: LOCAL_CHAIN_ID,
             dstChain: REMOTE_CHAIN_ID,
             emitter: bytes32(uint256(uint160(address(this)))),
             epoch: epoch,
+            nonce: nonce,
             msgType: msgType,
             payload: payload
         });
         PacketCodec.requireTypedPayload(packet);
 
         if (msgType == MsgType.ISSUE || msgType == MsgType.FORCED_TRANSFER) {
-            (bytes32 assetId, uint256 amount) = _peekAssetAmount(payload);
+            (bytes32 assetId, uint256 amount) = _peekAssetAmount(msgType, payload);
             FlowLimiter.checkAndConsume(_flow, assetId, amount);
         }
 
@@ -291,6 +300,16 @@ contract BridgeEndpoint is IBridgeEndpoint, AccessControl {
         }
     }
 
+    function _consumeInboundNonce(uint64 nonce) internal {
+        if (nonce == 0) {
+            revert BridgeErrors.ZeroNonce();
+        }
+        if (inboundNonceUsed[nonce]) {
+            revert BridgeErrors.NonceAlreadyUsed(nonce);
+        }
+        inboundNonceUsed[nonce] = true;
+    }
+
     function _dispatch(Packet memory packet) internal {
         PacketCodec.requireTypedPayload(packet);
 
@@ -326,11 +345,17 @@ contract BridgeEndpoint is IBridgeEndpoint, AccessControl {
         titleRegistry.onTransferRequest(transferId, BRIDGE_ASSET_ID, seller, buyer, amount, deadline);
     }
 
-    function _peekAssetAmount(bytes memory payload) internal pure returns (bytes32 assetId, uint256 amount) {
+    /// @dev Amount sits at offset 32 in ISSUE and at offset 96 in FORCED_TRANSFER.
+    function _peekAssetAmount(MsgType msgType, bytes memory payload)
+        internal
+        pure
+        returns (bytes32 assetId, uint256 amount)
+    {
+        uint256 amountOffset = msgType == MsgType.FORCED_TRANSFER ? 96 : 32;
         assembly ("memory-safe") {
             let p := add(payload, 0x20)
             assetId := mload(p)
-            amount := mload(add(p, 32))
+            amount := mload(add(p, amountOffset))
         }
     }
 

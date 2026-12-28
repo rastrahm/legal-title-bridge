@@ -21,6 +21,8 @@ pub struct TransferRequested {
     pub deadline: i64,
     pub hard_deadline: i64,
     pub travel_rule_hash: [u8; 32],
+    /// Outbound nonce the TRANSFER_REQUEST packet must carry.
+    pub nonce: u64,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug)]
@@ -40,6 +42,7 @@ pub struct RequestTransfer<'info> {
     pub seller: Signer<'info>,
     pub buyer: Signer<'info>,
     #[account(
+        mut,
         seeds = [CONFIG_SEED],
         bump = config.bump,
         constraint = !config.paused @ MirrorError::Paused
@@ -177,6 +180,14 @@ pub fn handler(ctx: Context<RequestTransfer>, params: RequestTransferParams) -> 
     escrow.status = EscrowStatus::Pending as u8;
     escrow.travel_rule_hash = params.travel_rule_hash;
 
+    let nonce = ctx
+        .accounts
+        .config
+        .outbound_nonce
+        .checked_add(1)
+        .ok_or(MirrorError::MathOverflow)?;
+    ctx.accounts.config.outbound_nonce = nonce;
+
     emit!(TransferRequested {
         transfer_id: params.transfer_id,
         seller: seller_key,
@@ -187,6 +198,7 @@ pub fn handler(ctx: Context<RequestTransfer>, params: RequestTransferParams) -> 
         deadline: params.deadline,
         hard_deadline,
         travel_rule_hash: params.travel_rule_hash,
+        nonce,
     });
 
     Ok(())

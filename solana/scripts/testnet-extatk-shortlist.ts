@@ -28,6 +28,19 @@ import {
   toUtf8Bytes,
 } from "ethers";
 import { spawnSync } from "child_process";
+import {
+  addresses,
+  MsgType,
+  PACKET_VERSION,
+  USED_NONCE_SEED,
+  decode,
+  encode,
+  encodeIssuePayload,
+  messageIdOfWire,
+  nonceSeed,
+  signingDigest,
+  signingPreimage,
+} from "../../shared/src/index";
 
 const ROOT = resolve(__dirname, "../..");
 const OUT = resolve(ROOT, "secrets/deploy/extatk-shortlist.json");
@@ -39,31 +52,6 @@ function loadEnvFile(p: string) {
     const m = line.match(/^([A-Z0-9_]+)=(.*)$/);
     if (m && !process.env[m[1]!]) process.env[m[1]!] = m[2]!.replace(/^"|"$/g, "");
   }
-}
-
-function writeU64BE(buf: Uint8Array, o: number, v: bigint) {
-  new DataView(buf.buffer, buf.byteOffset, buf.byteLength).setBigUint64(o, v, false);
-}
-function writeU32BE(buf: Uint8Array, o: number, v: number) {
-  new DataView(buf.buffer, buf.byteOffset, buf.byteLength).setUint32(o, v, false);
-}
-
-function domainTag(): Uint8Array {
-  return getBytes(keccak256(toUtf8Bytes("LegalTitleBridge.Packet.v1")));
-}
-
-function signingPreimage(wire: Uint8Array): Uint8Array {
-  const view = new DataView(wire.buffer, wire.byteOffset, wire.byteLength);
-  const mid = getBytes(keccak256(wire));
-  const buf = new Uint8Array(121);
-  buf.set(domainTag(), 0);
-  buf[32] = wire[0]!;
-  writeU64BE(buf, 33, view.getBigUint64(1, false));
-  writeU64BE(buf, 41, view.getBigUint64(9, false));
-  buf.set(wire.slice(17, 49), 49);
-  writeU64BE(buf, 81, view.getBigUint64(49, false));
-  buf.set(mid, 89);
-  return buf;
 }
 
 function loadRelayerPk(n: number): Uint8Array {
@@ -82,30 +70,24 @@ function castSend(args: string[]): { ok: boolean; out: string } {
 }
 
 async function runX1() {
-  const endpoint = "0x577f3B58DF21357ED4F8AF6631d2017FAeE38389";
+  const endpoint = addresses["sepolia-devnet"].bridgeEndpoint;
   const rpc = process.env.SEPOLIA_RPC_URL!;
   const pk = JSON.parse(readFileSync(resolve(ROOT, "secrets/roles/deployer.json"), "utf8")).private_key;
-  const prog = new PublicKey("2DvHn2Hxj3HFsbn2iDuBGL4TQAzTomcVCsDTPoZ2h1JL");
-  const emitter = Buffer.from(prog.toBytes());
-  const payload = new Uint8Array(96); // ISSUE-shaped; domain check fires first
-  payload.set(getBytes("0x" + "aa".repeat(32)), 0);
-  payload.set(getBytes("0x" + "00".repeat(31) + "01"), 32);
-  payload.set(getBytes("0x" + "bb".repeat(32)), 64);
-
+  const prog = new PublicKey(addresses["sepolia-devnet"].solana);
   // X1: swap src/dst (Sepolia expects dst=11155111)
-  const src = 11155111n;
-  const dst = 100002n;
-  const wire = new Uint8Array(62 + payload.length);
-  wire[0] = 1;
-  writeU64BE(wire, 1, src);
-  writeU64BE(wire, 9, dst);
-  wire.set(emitter, 17);
-  writeU64BE(wire, 49, 1n);
-  wire[57] = 0; // ISSUE
-  writeU32BE(wire, 58, payload.length);
-  wire.set(payload, 62);
-  const preimage = signingPreimage(wire);
-  const digest = getBytes(keccak256(preimage));
+  const packet = {
+    version: PACKET_VERSION,
+    srcChain: 11155111n,
+    dstChain: 100002n,
+    emitter: prog.toBytes(),
+    epoch: 1n,
+    nonce: 1n,
+    // ISSUE-shaped; domain check fires first
+    msgType: MsgType.ISSUE,
+    payload: encodeIssuePayload(new Uint8Array(32).fill(0xaa), 1n, new Uint8Array(32).fill(0xbb)),
+  };
+  const wire = encode(packet);
+  const digest = signingDigest(packet);
   const r1 = new SigningKey(hexlify(loadRelayerPk(1)));
   const r2 = new SigningKey(hexlify(loadRelayerPk(2)));
   const s1 = r1.sign(digest).serialized;
@@ -188,8 +170,13 @@ async function runSolanaX17X23X25() {
 
   // --- X17: apply_issue with wrong mint ---
   const wire = getBytes(readFileSync(resolve(ROOT, "secrets/deploy/issue-wire.hex"), "utf8").trim());
-  const messageId = getBytes(keccak256(wire));
-  const preimage = signingPreimage(wire);
+  const packet = decode(wire);
+  const messageId = messageIdOfWire(wire);
+  const preimage = signingPreimage(packet);
+  const usedNonce = PublicKey.findProgramAddressSync(
+    [Buffer.from(USED_NONCE_SEED), Buffer.from(nonceSeed(packet.nonce))],
+    program.programId,
+  )[0];
   const wrongMint = Keypair.generate().publicKey;
   const dest = getAssociatedTokenAddressSync(mint, admin.publicKey, false, TOKEN_2022_PROGRAM_ID);
   const processed = PublicKey.findProgramAddressSync(
@@ -219,6 +206,7 @@ async function runSolanaX17X23X25() {
         permanentDelegate,
         destination: dest,
         processed,
+        usedNonce,
         instructionsSysvar: SYSVAR_INSTRUCTIONS_PUBKEY,
         tokenProgram: TOKEN_2022_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -256,6 +244,7 @@ async function runSolanaX17X23X25() {
         permanentDelegate,
         destination: dest,
         processed: freshProcessed,
+        usedNonce,
         instructionsSysvar: fakeSysvar.publicKey,
         tokenProgram: TOKEN_2022_PROGRAM_ID,
         systemProgram: SystemProgram.programId,

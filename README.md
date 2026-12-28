@@ -16,7 +16,7 @@ Published demo routes:
 - Verifier: [https://demo.rastrahm.site/verificador](https://demo.rastrahm.site/verificador)
 - Bridge: [https://demo.rastrahm.site/puente](https://demo.rastrahm.site/puente)
 
-**Status (2026-11-23):** BOOT→**SOLV** closed · `make check` green · Sepolia + Solana Devnet evidence.
+**Status (2026-12-28):** BOOT→**SOLV** closed · protocol v2 on Sepolia + Solana Devnet · lab I2 **2000 / 2000**. The published demo still serves the previous deployment until a new publication. Laboratory only: no mainnet and no real legal asset.
 
 ## Quickstart
 

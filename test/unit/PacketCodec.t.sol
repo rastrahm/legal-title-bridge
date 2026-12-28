@@ -33,18 +33,19 @@ contract PacketCodecTest is Test {
 
     function _sample() internal pure returns (Packet memory) {
         return Packet({
-            version: 1,
+            version: 2,
             srcChain: 31337,
             dstChain: 100001,
             emitter: bytes32(uint256(uint160(address(0xE111)))),
             epoch: 1,
+            nonce: 1,
             msgType: MsgType.ISSUE,
             payload: _issuePayload()
         });
     }
 
     function test_domainTag_matchesSpecString() public view {
-        assertEq(harness.domainTag(), keccak256(bytes("LegalTitleBridge.Packet.v1")));
+        assertEq(harness.domainTag(), keccak256(bytes("LegalTitleBridge.Packet.v2")));
     }
 
     function test_encodeDecode_roundtrip() public view {
@@ -55,6 +56,7 @@ contract PacketCodecTest is Test {
         assertEq(d.dstChain, p.dstChain);
         assertEq(d.emitter, p.emitter);
         assertEq(d.epoch, p.epoch);
+        assertEq(d.nonce, p.nonce);
         assertEq(uint8(d.msgType), uint8(p.msgType));
         assertEq(d.payload, p.payload);
     }
@@ -62,9 +64,11 @@ contract PacketCodecTest is Test {
     function test_encode_headerSizeAndPayloadLen() public view {
         Packet memory p = _sample();
         bytes memory wire = harness.encode(p);
-        assertEq(wire.length, 62 + p.payload.length);
-        assertEq(uint8(wire[0]), 1);
-        assertEq(uint8(wire[57]), uint8(MsgType.ISSUE));
+        assertEq(wire.length, 70 + p.payload.length);
+        assertEq(uint8(wire[0]), 2);
+        assertEq(uint8(wire[64]), 1);
+        assertEq(uint8(wire[65]), uint8(MsgType.ISSUE));
+        assertEq(uint8(wire[69]), 96);
     }
 
     function test_messageId_stableAndSensitive() public view {
@@ -90,15 +94,29 @@ contract PacketCodecTest is Test {
     function test_decode_revertsOnBadVersion() public {
         Packet memory p = _sample();
         bytes memory wire = harness.encode(p);
-        wire[0] = 0x02;
-        vm.expectRevert(abi.encodeWithSelector(CodecErrors.UnsupportedVersion.selector, uint8(2)));
+        wire[0] = 0x03;
+        vm.expectRevert(abi.encodeWithSelector(CodecErrors.UnsupportedVersion.selector, uint8(3)));
         harness.decode(wire);
+    }
+
+    function test_decode_rejectsV1() public {
+        bytes memory wire = harness.encode(_sample());
+        wire[0] = 0x01;
+        vm.expectRevert(abi.encodeWithSelector(CodecErrors.UnsupportedVersion.selector, uint8(1)));
+        harness.decode(wire);
+    }
+
+    function test_messageId_changesWithNonce() public view {
+        Packet memory p = _sample();
+        bytes32 a = harness.messageId(p);
+        p.nonce = 2;
+        assertTrue(harness.messageId(p) != a);
     }
 
     function test_decode_revertsOnBadMsgType() public {
         Packet memory p = _sample();
         bytes memory wire = harness.encode(p);
-        wire[57] = 0x09;
+        wire[65] = 0x09;
         vm.expectRevert(abi.encodeWithSelector(CodecErrors.UnsupportedMsgType.selector, uint8(9)));
         harness.decode(wire);
     }
@@ -127,6 +145,7 @@ contract PacketCodecTest is Test {
         uint64 dstChain,
         bytes32 emitter,
         uint64 epoch,
+        uint64 nonce,
         uint8 msgTypeRaw,
         bytes memory payload
     ) public view {
@@ -140,11 +159,12 @@ contract PacketCodecTest is Test {
             payload = trimmed;
         }
         Packet memory p = Packet({
-            version: 1,
+            version: 2,
             srcChain: srcChain,
             dstChain: dstChain,
             emitter: emitter,
             epoch: epoch,
+            nonce: nonce,
             msgType: mt,
             payload: payload
         });
@@ -153,6 +173,7 @@ contract PacketCodecTest is Test {
         assertEq(d.dstChain, dstChain);
         assertEq(d.emitter, emitter);
         assertEq(d.epoch, epoch);
+        assertEq(d.nonce, nonce);
         assertEq(uint8(d.msgType), uint8(mt));
         assertEq(d.payload, payload);
     }

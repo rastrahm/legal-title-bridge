@@ -7,14 +7,14 @@ import { PublicKey } from "@solana/web3.js";
 import { resolveAddresses } from "@/lib/addresses";
 import { DEMO_ASSET_ID } from "@/lib/demo/store";
 
-/** Title Token-2022 mint from TESTNET apply_issue. */
+/** Title Token-2022 mint created by initialize_asset on the v2 Devnet deploy. */
 export const DEVNET_TITLE_MINT = new PublicKey(
-  "6HDbgKmdmoBhLjfVNciZiV4tVYDqyTL3LK9Ei6qtQZMU",
+  "J3xdv4fhUvfXasBdnWHTZCGLTgk3RBKNPMQxYkktruFz",
 );
 
 /** Config PDA from shared/deployments/sepolia-devnet.json. */
 export const DEVNET_CONFIG_PDA = new PublicKey(
-  "A9j9D6XGUC94SLcpGhK8AyCJReyVu6oGKdD1QRdDm4KU",
+  "7pVEakWWhegtkVgnodgq7fpW2n16qcm4K4dHxKrYy6vz",
 );
 
 /** Eth/Sol asset id used for the issued lot on Devnet. */

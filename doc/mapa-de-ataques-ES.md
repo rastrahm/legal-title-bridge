@@ -107,6 +107,15 @@ flowchart LR
 | P8 | Montos cero / overflow / > saldo | Z1/Z4 | Códec + registro | Error específico |
 | P9 | Front-run `refund` por tercero | Z4 | Solo dueños originales | Tercero no gana |
 
+### 4.1 Nonce del protocolo v2
+
+| ID | Caso | Zona | Control | Esperado |
+|----|------|------|---------|----------|
+| N1 | Dos emisiones idénticas (mismo activo, monto y titular), incluso en el mismo bloque. En v1 compartían `messageId` y Solana rechazaba la segunda, descuadrando I2. El mismo riesgo aplicaba a `forcedTransfer` y `redeemInKind` repetidos. | Z2 | `nonce` monotónico en el encabezado (`outboundNonce`) | `messageId` distintos; ambas se aplican en Solana |
+| N2 | Paquete distinto con un nonce ya usado, nonce 0 o paquete v1 | Z2 | `inboundNonceUsed` / PDA `UsedNonce`, `PACKET_VERSION = 2` | `NonceAlreadyUsed` / `ZeroNonce` / `UnsupportedVersion` |
+
+Evidencia: `test/unit/PacketNonce.t.sol`, `solana/tests/title_mirror.ts` (protocol v2 nonce), `e2e/test/nonce.test.ts`.
+
 ---
 
 ## 5. Fallas inducidas (F) — no son “hacker”, son caos

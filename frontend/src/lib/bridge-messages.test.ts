@@ -60,10 +60,10 @@ describe("buildNetworkRows", () => {
     expect(rows.some((r) => r.messageId?.includes("demo"))).toBe(false);
     const replay = rows.find((r) => r.rejected);
     expect(replay?.hash).toBe(
-      "0x2a54e6bf26403d247f47c1ae5682a8402fd47e2f47d6aaab10a1650388943a52",
+      "0x7cf6e22810ed81dbebff7748654fe98f8851e1455c5861efefb6afbc3f5a38a6",
     );
     expect(replay?.href).toContain(
-      "0x2a54e6bf26403d247f47c1ae5682a8402fd47e2f47d6aaab10a1650388943a52",
+      "0x7cf6e22810ed81dbebff7748654fe98f8851e1455c5861efefb6afbc3f5a38a6",
     );
   });
 
@@ -96,6 +96,9 @@ describe("buildNetworkRows", () => {
     expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
     expect(selectedRowForStep(rows, 7)).toBe("evidence:inboundReplay");
     expect(selectedRowForStep([], 7)).toBeNull();
+    expect(selectedRowForStep(rows, 8)).toBe("evidence:issueScript");
+    const live = rows.map((r) => ({ ...r, key: `live:${r.key}` }));
+    expect(selectedRowForStep(live, 8)).toBe("live:evidence:issueScript");
   });
 
   it("translates statuses in both languages", () => {

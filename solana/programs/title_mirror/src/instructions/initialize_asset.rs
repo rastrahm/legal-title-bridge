@@ -36,6 +36,7 @@ pub struct InitializeAsset<'info> {
         mint::decimals = decimals,
         mint::authority = permanent_delegate,
         mint::token_program = token_program,
+        extensions::permanent_delegate::delegate = permanent_delegate,
     )]
     pub mint: InterfaceAccount<'info, Mint>,
     #[account(

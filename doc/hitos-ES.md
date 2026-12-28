@@ -6,7 +6,7 @@
 **Destino v1:** evidencia en **Sepolia** y **Solana Devnet** (ambas).
 **Orden cerrado tras FRONT:** REDTEAM → QA → EXTATK → TESTNET → SOLV.
 **EXTATK:** X1–X36 fijos en local; subconjunto obligatorio en testnet.
-**Última actualización:** 2026-11-22
+**Última actualización:** 2026-11-22 (cierre v1). Laboratorio vigente: protocolo v2, 2026-12-28, Sepolia + Solana Devnet, I2 2000 / 2000. Sin mainnet ni activo legal real.
 
 ---
 
@@ -209,7 +209,7 @@
 - [x] QA cerrado
 - [x] EXTATK X1–X36 cerrado (local) + subconjunto en testnet preparado
 - [x] Evidencia Sepolia (deploy + UI `registerAssertion`/`issue` + P1/R5b/X1…)
-- [x] Evidencia Solana Devnet (programa `2DvHn2…` + `apply_issue` + P3 + Phantom connect)
+- [x] Evidencia Solana Devnet v1 (programa `2DvHn2…`, cerrado el 2026-12-28). Evidencia viva: programa `CUh3m9nz…HRKS`, ver `DEPLOY-TESTNET-ES.md`
 - [x] Docs ES/EN + portfolio (video walkthrough opcional)
 
 ---

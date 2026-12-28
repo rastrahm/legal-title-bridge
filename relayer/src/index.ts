@@ -10,7 +10,7 @@ export { Submitter } from './submitter.ts';
 export type { DeliveryTransport, SubmitterOptions } from './submitter.ts';
 export { WatcherEth, isEthEventFinal } from './watcher-eth.ts';
 export type { EthBlockSource, EthLogEvent, WatcherEthOptions } from './watcher-eth.ts';
-export { WatcherSol } from './watcher-sol.ts';
+export { WatcherSol, transferRequestedToBridgeEvent } from './watcher-sol.ts';
 export type { SolEventSource, SolBridgeEvent, WatcherSolOptions } from './watcher-sol.ts';
 export { checkI2, reconcileRequests, buildReconcileReport } from './reconciler.ts';
 export {

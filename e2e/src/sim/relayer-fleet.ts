@@ -2,7 +2,7 @@
  * Three-relayer fleet over MessageStore + Submitter (real relayer modules).
  */
 
-import { keccak256, getBytes } from 'ethers';
+import { decode, signingDigest } from '@legal-title-bridge/shared';
 import {
   MessageStore,
   RelayerSigner,
@@ -58,7 +58,7 @@ export class RelayerFleet {
           signer,
           transport,
           threshold: 2,
-          digestOf: (m) => getBytes(keccak256(m.wire)),
+          digestOf: (m) => signingDigest(decode(m.wire)),
         })
     );
   }
@@ -143,6 +143,19 @@ export class RelayerFleet {
   }
 
   private async deliverToDestination(msg: StoredMessage): Promise<void> {
+    if (msg.direction === 'sol_to_eth') {
+      this.world.consumeInbound(msg);
+      return;
+    }
+    const packet = decode(msg.wire);
+    if (this.world.solProcessed.has(msg.messageId)) throw new Error('MessageAlreadyProcessed');
+    if (packet.nonce === 0n) throw new Error('ZeroNonce');
+    if (this.world.solUsedNonces.has(packet.nonce)) throw new Error('NonceAlreadyUsed');
+    this.applyOnSol(msg);
+    this.world.solUsedNonces.add(packet.nonce);
+  }
+
+  private applyOnSol(msg: StoredMessage): void {
     // Destination processing by msgType / messageId prefix.
     if (msg.messageId.startsWith('decision:')) {
       const transferId = msg.messageId.split(':')[1]!;

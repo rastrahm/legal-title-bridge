@@ -28,6 +28,6 @@ Bilingual index. Every document has an `*-ES.md` twin.
 
 Screenshots: `front-screenshots/`, `qa-screenshots/`. Portfolio: [`../portfolio/`](../portfolio/).
 
-**Docs sync:** 2026-11-23 · v1 lab closed · `make check` green.
+**Docs sync:** 2026-12-28 · protocol v2 on Sepolia + Solana Devnet · I2 2000 / 2000. Laboratory only: no mainnet and no real legal asset.
 
 Note: [`planificacion-EN.md`](./planificacion-EN.md) is a tighter twin of the full Spanish planning doc; attack catalogs and per-phase detail remain authoritative in ES when denser.

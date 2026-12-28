@@ -6,6 +6,7 @@ use anchor_spl::token_2022::{transfer_checked, Token2022, TransferChecked};
 use anchor_spl::token_interface::{Mint, TokenAccount};
 
 use crate::errors::MirrorError;
+use crate::inbound;
 use crate::instructions::apply_forced_transfer::parse_and_verify_forced;
 use crate::state::{
     Asset, Config, Escrow, EscrowStatus, ProcessedMessage, ASSET_SEED, CONFIG_SEED,
@@ -84,6 +85,9 @@ pub struct ApplyForcedP7<'info> {
         bump
     )]
     pub processed: Box<Account<'info, ProcessedMessage>>,
+    /// CHECK: PDA `[USED_NONCE_SEED, nonce]` verified and created by `inbound::consume_nonce`.
+    #[account(mut)]
+    pub used_nonce: UncheckedAccount<'info>,
     /// CHECK: Instructions sysvar (R3).
     #[account(address = anchor_lang::solana_program::sysvar::instructions::ID @ MirrorError::InvalidInstructionsSysvar)]
     pub instructions_sysvar: UncheckedAccount<'info>,
@@ -123,6 +127,12 @@ pub fn handler(ctx: Context<ApplyForcedP7>, message_id: [u8; 32], wire: Vec<u8>)
 
     ctx.accounts.processed.bump = ctx.bumps.processed;
     ctx.accounts.processed.message_id = message_id;
+    inbound::consume_nonce(
+        &ctx.accounts.used_nonce.to_account_info(),
+        &ctx.accounts.payer.to_account_info(),
+        &ctx.accounts.system_program.to_account_info(),
+        u64::from_be_bytes(inbound::nonce_seed(&wire)),
+    )?;
 
     let title_mint_key = ctx.accounts.title_mint.key();
     let auth_bump = ctx.bumps.escrow_authority;

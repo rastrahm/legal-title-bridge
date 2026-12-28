@@ -28,7 +28,7 @@ describe("NetworkPanel", () => {
     );
 
     expect(screen.getByTestId("network-panel")).toBeInTheDocument();
-    expect(screen.getByText("Red — mensajes del puente")).toBeInTheDocument();
+    expect(screen.getByText("Historial del lote")).toBeInTheDocument();
     expect(screen.getAllByText("entregado").length).toBeGreaterThan(0);
     const replay = screen.getByTestId("msg-rejected");
     expect(replay).toHaveTextContent("rechazado");
@@ -64,8 +64,8 @@ describe("NetworkPanel", () => {
         <NetworkPanel rows={rows} defaultSelected={selectedRowForStep(rows, 5)} />
       </Providers>,
     );
-    expect(screen.getByTestId("network-detail")).not.toHaveTextContent(
-      "messageId",
+    expect(screen.getByTestId("network-detail")).toHaveTextContent(
+      TOUR_EVIDENCE.issueSecondMessageId.hash,
     );
   });
 

@@ -1,5 +1,5 @@
 {
-  "address": "2DvHn2Hxj3HFsbn2iDuBGL4TQAzTomcVCsDTPoZ2h1JL",
+  "address": "CUh3m9nzdH9aEfXg9pJLhtSFZf4yHVsbyHTQNPMHRKS",
   "metadata": {
     "name": "title_mirror",
     "version": "0.1.0",
@@ -154,6 +154,10 @@
               }
             ]
           }
+        },
+        {
+          "name": "used_nonce",
+          "writable": true
         },
         {
           "name": "instructions_sysvar",
@@ -354,6 +358,10 @@
           }
         },
         {
+          "name": "used_nonce",
+          "writable": true
+        },
+        {
           "name": "instructions_sysvar",
           "address": "Sysvar1nstructions1111111111111111111111111"
         },
@@ -521,6 +529,10 @@
           }
         },
         {
+          "name": "used_nonce",
+          "writable": true
+        },
+        {
           "name": "instructions_sysvar",
           "address": "Sysvar1nstructions1111111111111111111111111"
         },
@@ -675,6 +687,10 @@
               }
             ]
           }
+        },
+        {
+          "name": "used_nonce",
+          "writable": true
         },
         {
           "name": "instructions_sysvar",
@@ -1033,122 +1049,6 @@
       ]
     },
     {
-      "name": "mint_to_holder",
-      "discriminator": [
-        85,
-        175,
-        9,
-        233,
-        36,
-        148,
-        193,
-        213
-      ],
-      "accounts": [
-        {
-          "name": "admin",
-          "writable": true,
-          "signer": true,
-          "relations": [
-            "config"
-          ]
-        },
-        {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "asset",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  97,
-                  115,
-                  115,
-                  101,
-                  116
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "asset.asset_id",
-                "account": "Asset"
-              }
-            ]
-          }
-        },
-        {
-          "name": "mint",
-          "writable": true
-        },
-        {
-          "name": "permanent_delegate",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  101,
-                  114,
-                  109,
-                  97,
-                  110,
-                  101,
-                  110,
-                  116,
-                  95,
-                  100,
-                  101,
-                  108,
-                  101,
-                  103,
-                  97,
-                  116,
-                  101
-                ]
-              },
-              {
-                "kind": "account",
-                "path": "mint"
-              }
-            ]
-          }
-        },
-        {
-          "name": "destination",
-          "writable": true
-        },
-        {
-          "name": "token_program",
-          "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
-        }
-      ],
-      "args": [
-        {
-          "name": "amount",
-          "type": "u64"
-        }
-      ]
-    },
-    {
       "name": "ping",
       "discriminator": [
         173,
@@ -1300,6 +1200,7 @@
         },
         {
           "name": "config",
+          "writable": true,
           "pda": {
             "seeds": [
               {
@@ -1801,6 +1702,16 @@
       "code": 6022,
       "name": "MissingResolutionHash",
       "msg": "Resolution hash required"
+    },
+    {
+      "code": 6023,
+      "name": "ZeroNonce",
+      "msg": "Packet nonce must be non-zero"
+    },
+    {
+      "code": 6024,
+      "name": "NonceAlreadyUsed",
+      "msg": "Packet nonce already used"
     }
   ],
   "types": [
@@ -1920,6 +1831,13 @@
               "Seconds after `deadline` before unilateral refund (D5). Production: 7 days."
             ],
             "type": "i64"
+          },
+          {
+            "name": "outbound_nonce",
+            "docs": [
+              "Nonce of the latest outbound TRANSFER_REQUEST. Monotonic; survives relayer rotation."
+            ],
+            "type": "u64"
           }
         ]
       }
@@ -2179,6 +2097,13 @@
                 32
               ]
             }
+          },
+          {
+            "name": "nonce",
+            "docs": [
+              "Outbound nonce the TRANSFER_REQUEST packet must carry."
+            ],
+            "type": "u64"
           }
         ]
       }

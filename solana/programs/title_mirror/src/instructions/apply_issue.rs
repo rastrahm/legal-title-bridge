@@ -54,6 +54,9 @@ pub struct ApplyIssue<'info> {
         bump
     )]
     pub processed: Account<'info, ProcessedMessage>,
+    /// CHECK: PDA `[USED_NONCE_SEED, nonce]` verified and created by `inbound::consume_nonce`.
+    #[account(mut)]
+    pub used_nonce: UncheckedAccount<'info>,
     /// CHECK: must be Instructions sysvar (R3). Constraint + quorum re-check.
     #[account(address = anchor_lang::solana_program::sysvar::instructions::ID @ MirrorError::InvalidInstructionsSysvar)]
     pub instructions_sysvar: UncheckedAccount<'info>,
@@ -78,6 +81,12 @@ pub fn handler(ctx: Context<ApplyIssue>, message_id: [u8; 32], wire: Vec<u8>) ->
 
     ctx.accounts.processed.bump = ctx.bumps.processed;
     ctx.accounts.processed.message_id = message_id;
+    inbound::consume_nonce(
+        &ctx.accounts.used_nonce.to_account_info(),
+        &ctx.accounts.payer.to_account_info(),
+        &ctx.accounts.system_program.to_account_info(),
+        packet.nonce,
+    )?;
 
     let mint_key = ctx.accounts.mint.key();
     let bump = ctx.bumps.permanent_delegate;

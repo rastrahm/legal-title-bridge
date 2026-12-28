@@ -107,6 +107,15 @@ flowchart LR
 | P8 | Zero amounts / overflow / > balance | Z1/Z4 | Codec + registry | Specific error |
 | P9 | Front-run `refund` by third party | Z4 | Original owners only | Third party does not win |
 
+### 4.1 Protocol v2 nonce
+
+| ID | Case | Zone | Control | Expected |
+|----|------|------|---------|----------|
+| N1 | Two identical issuances (same asset, amount and holder), even in the same block. In v1 they shared a `messageId` and Solana rejected the second one, breaking I2. Repeated `forcedTransfer` and `redeemInKind` calls had the same risk. | Z2 | Monotonic `nonce` in the header (`outboundNonce`) | Distinct `messageId` values; both apply on Solana |
+| N2 | A different packet with an already used nonce, nonce 0 or a v1 packet | Z2 | `inboundNonceUsed` / `UsedNonce` PDA, `PACKET_VERSION = 2` | `NonceAlreadyUsed` / `ZeroNonce` / `UnsupportedVersion` |
+
+Evidence: `test/unit/PacketNonce.t.sol`, `solana/tests/title_mirror.ts` (protocol v2 nonce), `e2e/test/nonce.test.ts`.
+
 ---
 
 ## 5. Induced failures (F) — not “hacker”, chaos

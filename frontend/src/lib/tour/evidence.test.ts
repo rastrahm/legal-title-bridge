@@ -13,42 +13,60 @@ import { EVIDENCE_COPY } from "./evidence-copy";
 
 describe("tour evidence", () => {
   it("builds https explorer URLs only for complete hashes", () => {
-    expect(evidenceExplorerUrl("sepolia", TOUR_EVIDENCE.issueUi.hash)).toMatch(
+    expect(evidenceExplorerUrl("sepolia", TOUR_EVIDENCE.issueSecond.hash)).toMatch(
       /^https:\/\/sepolia\.etherscan\.io\/tx\/0x/,
     );
     expect(evidenceExplorerUrl("devnet", TOUR_EVIDENCE.applyIssue.hash)).toMatch(
       /cluster=devnet/,
     );
     expect(evidenceExplorerUrl("devnet", TOUR_EVIDENCE.dvpEscrow.hash)).toMatch(
-      /RXJ3ak1YBPcJGGowLPTr9pXuyfcEUEGKXnktn29fdmY8jHoX2Nnt9N38yHdQGVoeWiZgnhVfbAbHdNr72be5d3K/,
+      /KzqMtjHmZ9ZeESEvinNyyvHKLXh8QshWaCKzE7egYTQ49u4PoRSko8THQisAGUkVYNFAzadT2FV4piGbGD1xcKk/,
     );
     expect(evidenceExplorerUrl("sepolia", "0xdead")).toBeNull();
     expect(evidenceExplorerUrl("devnet", "short")).toBeNull();
     expect(evidenceAddressUrl("devnet", TOUR_EVIDENCE.mint.hash)).toMatch(
-      /\/address\/6HDbg/,
+      /\/address\/J3xdv/,
     );
     expect(evidenceAddressUrl("sepolia", TOUR_EVIDENCE.mint.hash)).toBeNull();
     expect(
-      evidenceAddressUrl("sepolia", "0x577f3B58DF21357ED4F8AF6631d2017FAeE38389"),
-    ).toMatch(/sepolia\.etherscan\.io\/address\/0x577f/);
+      evidenceAddressUrl("sepolia", "0x9788b6c1c6A679717E91528b211066485c688201"),
+    ).toMatch(/sepolia\.etherscan\.io\/address\/0x9788/);
     expect(evidenceAddressUrl("devnet", "short")).toBeNull();
   });
 
   it("returns hashes for certify, issue, mirror, dvp, and replay", () => {
     expect(evidenceForStep(1)[0]?.hash).toBe(TOUR_EVIDENCE.createAsset.hash);
     expect(evidenceForStep(2).map((e) => e.key)).toEqual([
+      "registerIdentity",
       "certifyExistence",
       "certifyRegistry",
-      "registerIdentity",
     ]);
-    expect(evidenceForStep(2, "en")[2]?.label).toMatch(/identity registration/);
-    expect(evidenceForStep(3)[0]?.hash).toBe(TOUR_EVIDENCE.issueScript.hash);
+    expect(evidenceForStep(2, "en")[0]?.label).toMatch(/identity registration/);
+    expect(evidenceForStep(3).map((e) => e.hash)).toEqual([
+      TOUR_EVIDENCE.issueScript.hash,
+      TOUR_EVIDENCE.issueSecond.hash,
+    ]);
     expect(evidenceForStep(4)).toHaveLength(2);
     expect(evidenceLinkHref(evidenceForStep(4)[0]!)).toBeNull();
-    expect(evidenceForStep(5)[0]?.hash).toMatch(/^dNPsfrEr/);
-    expect(evidenceForStep(6)[0]?.hash).toBe(TOUR_EVIDENCE.dvpEscrow.hash);
-    expect(evidenceLinkHref(evidenceForStep(6)[0]!)).toMatch(/\/tx\/RXJ3ak1Y/);
-    expect(evidenceLinkHref(evidenceForStep(6)[1]!)).toMatch(/\/address\//);
+    expect(evidenceForStep(5).map((e) => e.key)).toEqual([
+      "issueScript",
+      "issueMessageId",
+      "issueSecond",
+      "issueSecondMessageId",
+      "applyIssue",
+      "applyIssueSecond",
+      "mint",
+    ]);
+    expect(TOUR_EVIDENCE.issueMessageId.hash).not.toBe(
+      TOUR_EVIDENCE.issueSecondMessageId.hash,
+    );
+    expect(evidenceForStep(6).map((e) => e.key)).toEqual([
+      "dvpEscrow",
+      "dvpInbound",
+      "dvpDecide",
+      "dvpApply",
+    ]);
+    expect(evidenceLinkHref(evidenceForStep(6)[0]!)).toMatch(/\/tx\/KzqMtjHm/);
     expect(evidenceForStep(7).map((e) => e.hash)).toEqual([
       TOUR_EVIDENCE.inboundAccepted.hash,
       TOUR_EVIDENCE.inboundReplay.hash,
@@ -61,11 +79,11 @@ describe("tour evidence", () => {
     const rows = historicalNetworkRows();
     const times = rows.map((r) => r.timeLabel);
     expect(times).toEqual([...times].sort());
-    expect(rows[0]?.timeLabel).toBe("2026-11-21 16:07:12 UTC");
+    expect(rows[0]?.timeLabel).toBe("2026-12-28 16:03:48 UTC");
     expect(rows.find((r) => r.key === "issueScript")?.timeLabel).toBe(
-      "2026-11-21 16:08:00 UTC",
+      "2026-12-28 16:04:12 UTC",
     );
-    expect(rows.at(-1)?.timeLabel).toBe("2026-12-24 13:22:38 UTC");
+    expect(rows.at(-1)?.timeLabel).toBe("2026-12-28 16:05:28 UTC");
     for (const row of rows) {
       if (row.messageId) expect(row.messageId).toMatch(/^0x[0-9a-f]{64}$/);
     }
@@ -76,7 +94,7 @@ describe("tour evidence", () => {
     expect(replay?.hash).toBe(TOUR_EVIDENCE.inboundReplay.hash);
     expect(replay?.direction).toBe("sol_to_eth");
     expect(replay?.messageId).toBe(
-      "0xb95123f4676dad57a84214edaece734cbbf1fe907c5adb85070f77a00325b0c3",
+      "0x665e1ceddc3e97f295c4626c71a22d9e3dbc8b7441bb066260d3fb2e34db79c8",
     );
     expect(replay?.quorum).toBeNull();
   });
@@ -89,8 +107,10 @@ describe("tour evidence", () => {
     const dvp = rows.find((r) => r.key === "dvpEscrow");
     expect(dvp?.status).toBe("escrowed");
     expect(dvp?.idKind).toBe("transferId");
-    expect(rows.find((r) => r.key === "issueUi")?.status).toBe("emitted");
-    expect(rows.find((r) => r.key === "supplyAdjustment")?.messageId).toBeNull();
+    expect(rows.find((r) => r.key === "issueSecond")?.messageId).toBe(
+      TOUR_EVIDENCE.issueSecondMessageId.hash,
+    );
+    expect(rows.some((r) => r.msgType === "ADJUSTMENT")).toBe(false);
   });
 
   it("maps every step to an existing row and keeps both languages aligned", () => {

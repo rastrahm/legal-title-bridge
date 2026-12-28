@@ -15,10 +15,14 @@ export type EvidenceKey =
   | "inboundMessageId"
   | "applyIssue"
   | "registerIdentity"
-  | "issueUi"
+  | "issueSecond"
+  | "issueSecondMessageId"
+  | "applyIssueSecond"
   | "dvpEscrow"
   | "dvpTransferId"
-  | "supplyAdjustment"
+  | "dvpInbound"
+  | "dvpDecide"
+  | "dvpApply"
   | "mint";
 
 export interface EvidenceText {
@@ -44,9 +48,15 @@ export const EVIDENCE_COPY: Record<Locale, Record<EvidenceKey, EvidenceText>> =
       issueScript: {
         label: "Primera emisión de 1000 unidades (TitleRegistry.issue)",
         detail:
-          "Emisión inicial de 1000 unidades en Ethereum. Generó el mensaje ISSUE que después se aplicó en Solana Devnet con apply_issue.",
+          "Primera emisión de 1000 unidades en Ethereum. El nonce del paquete hizo que su messageId fuera distinto del de la segunda emisión idéntica.",
       },
-      issueMessageId: { label: "messageId de la emisión" },
+      issueMessageId: { label: "messageId de la primera emisión" },
+      issueSecond: {
+        label: "Segunda emisión idéntica de 1000 unidades (TitleRegistry.issue)",
+        detail:
+          "Segunda emisión con el mismo lote, la misma cantidad y el mismo titular. El nonce cambió y el messageId no se repitió.",
+      },
+      issueSecondMessageId: { label: "messageId de la segunda emisión" },
       inboundAccepted: {
         label: "Primer envío entrante, aceptado (BridgeEndpoint.submitInbound)",
         detail:
@@ -59,28 +69,38 @@ export const EVIDENCE_COPY: Record<Locale, Record<EvidenceKey, EvidenceText>> =
       },
       inboundMessageId: { label: "messageId del mensaje entrante" },
       applyIssue: {
-        label: "Aplicación de la emisión en Solana (apply_issue)",
+        label: "Aplicación de la primera emisión en Solana (apply_issue)",
         detail:
-          "apply_issue aplicó en Solana Devnet la emisión inicial de las 16:08 UTC: verificó dos firmas de relayer y acuñó 1000 unidades.",
+          "apply_issue aplicó en Solana Devnet la primera emisión: verificó dos firmas de relayer y acuñó 1000 unidades.",
+      },
+      applyIssueSecond: {
+        label: "Aplicación de la segunda emisión en Solana (apply_issue)",
+        detail:
+          "El segundo apply_issue acuñó otras 1000 unidades. Las dos emisiones idénticas quedaron aplicadas y el suministro llegó a 2000.",
       },
       registerIdentity: {
         label: "Registro de identidad del titular (IdentityRegistry.registerAssertion)",
       },
-      issueUi: {
-        label: "Emisión posterior desde la interfaz (TitleRegistry.issue)",
-        detail:
-          "Emisión aparte de otras 1000 unidades, hecha desde la interfaz después de apply_issue. Repitió el mismo messageId y no tiene una entrega propia en Solana.",
-      },
       dvpEscrow: {
         label: "Depósito en garantía de la compraventa (request_transfer)",
         detail:
-          "La compraventa ejecutó request_transfer en Solana Devnet y movió 5 unidades del título y 5 Lab USD al depósito en garantía. No hay entrega de esta solicitud en Ethereum.",
+          "La compraventa ejecutó request_transfer en Solana Devnet y movió 5 unidades del título y 5 Lab USD al depósito en garantía.",
       },
       dvpTransferId: { label: "transferId de la compraventa" },
-      supplyAdjustment: {
-        label: "Ajuste de suministro en Solana (mint_to_holder)",
+      dvpInbound: {
+        label: "Entrega de la solicitud en Ethereum (BridgeEndpoint.submitInbound)",
         detail:
-          "Ajuste de laboratorio hecho por el administrador del programa: acuñó 4000 unidades en Solana para igualar las 5000 de Ethereum. No es un mensaje del puente.",
+          "Los relayers entregaron el TRANSFER_REQUEST en Ethereum. El messageId quedó procesado.",
+      },
+      dvpDecide: {
+        label: "Decisión de la compraventa (TitleRegistry.decide)",
+        detail:
+          "El operador aprobó la solicitud. Ethereum emitió el TRANSFER_DECISION con quórum pendiente de aplicar en Solana.",
+      },
+      dvpApply: {
+        label: "Liquidación en Solana (apply_decision)",
+        detail:
+          "apply_decision liberó el depósito: 5 unidades del título pasaron al comprador y 5 Lab USD al vendedor.",
       },
       mint: { label: "Mint del título" },
     },
@@ -100,9 +120,15 @@ export const EVIDENCE_COPY: Record<Locale, Record<EvidenceKey, EvidenceText>> =
       issueScript: {
         label: "First issuance of 1000 units (TitleRegistry.issue)",
         detail:
-          "Initial issuance of 1000 units on Ethereum. It produced the ISSUE message later applied on Solana Devnet with apply_issue.",
+          "First issuance of 1000 units on Ethereum. The packet nonce made its messageId different from the second identical issuance.",
       },
-      issueMessageId: { label: "Issuance messageId" },
+      issueMessageId: { label: "First issuance messageId" },
+      issueSecond: {
+        label: "Second identical issuance of 1000 units (TitleRegistry.issue)",
+        detail:
+          "Second issuance with the same lot, amount and holder. The nonce changed and the messageId was not reused.",
+      },
+      issueSecondMessageId: { label: "Second issuance messageId" },
       inboundAccepted: {
         label: "First inbound submission, accepted (BridgeEndpoint.submitInbound)",
         detail:
@@ -115,28 +141,38 @@ export const EVIDENCE_COPY: Record<Locale, Record<EvidenceKey, EvidenceText>> =
       },
       inboundMessageId: { label: "Inbound messageId" },
       applyIssue: {
-        label: "Issuance applied on Solana (apply_issue)",
+        label: "First issuance applied on Solana (apply_issue)",
         detail:
-          "apply_issue applied the initial 16:08 UTC issuance on Solana Devnet: it checked two relayer signatures and minted 1000 units.",
+          "apply_issue applied the first issuance on Solana Devnet: it checked two relayer signatures and minted 1000 units.",
+      },
+      applyIssueSecond: {
+        label: "Second issuance applied on Solana (apply_issue)",
+        detail:
+          "The second apply_issue minted another 1000 units. Both identical issuances were applied and supply reached 2000.",
       },
       registerIdentity: {
         label: "Holder identity registration (IdentityRegistry.registerAssertion)",
       },
-      issueUi: {
-        label: "Later issuance from the interface (TitleRegistry.issue)",
-        detail:
-          "A separate issuance of another 1000 units, made from the interface after apply_issue. It reused the same messageId and has no delivery of its own on Solana.",
-      },
       dvpEscrow: {
         label: "Trade escrow deposit (request_transfer)",
         detail:
-          "The trade ran request_transfer on Solana Devnet and moved 5 title units and 5 Lab USD into escrow. There is no delivery of this request on Ethereum.",
+          "The trade ran request_transfer on Solana Devnet and moved 5 title units and 5 Lab USD into escrow.",
       },
       dvpTransferId: { label: "Trade transferId" },
-      supplyAdjustment: {
-        label: "Solana supply adjustment (mint_to_holder)",
+      dvpInbound: {
+        label: "Request delivered on Ethereum (BridgeEndpoint.submitInbound)",
         detail:
-          "Lab adjustment made by the program administrator: it minted 4000 units on Solana to match the 5000 on Ethereum. It is not a bridge message.",
+          "The relayers delivered the TRANSFER_REQUEST on Ethereum. The messageId was marked processed.",
+      },
+      dvpDecide: {
+        label: "Trade decision (TitleRegistry.decide)",
+        detail:
+          "The operator approved the request. Ethereum emitted the TRANSFER_DECISION to be applied on Solana.",
+      },
+      dvpApply: {
+        label: "Settlement on Solana (apply_decision)",
+        detail:
+          "apply_decision released escrow: 5 title units went to the buyer and 5 Lab USD went to the seller.",
       },
       mint: { label: "Title mint" },
     },

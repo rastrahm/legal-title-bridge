@@ -31,14 +31,14 @@ const localPlaceholders: NetworkAddresses = {
   bridgeEndpoint: PLACEHOLDER_ETHEREUM_ADDRESS,
 };
 
-/** Sepolia + Solana Devnet — filled after TESTNET deploy (2026-11-21). */
+/** Sepolia + Solana Devnet — protocol v2 redeploy (2026-12-28). */
 const sepoliaDevnet: NetworkAddresses = {
-  ethereum: '0x577f3B58DF21357ED4F8AF6631d2017FAeE38389',
-  solana: '2DvHn2Hxj3HFsbn2iDuBGL4TQAzTomcVCsDTPoZ2h1JL',
-  titleRegistry: '0x27fE06348f6937f0f980790EC6963633f2D22F2a',
-  identityRegistry: '0x2525Db5706d4547B93cF2b608c9809bE2a887EE9',
-  attestationRegistry: '0x29Ac990fBc054afab565c0270Ae324e48D70603a',
-  bridgeEndpoint: '0x577f3B58DF21357ED4F8AF6631d2017FAeE38389',
+  ethereum: '0x9788b6c1c6A679717E91528b211066485c688201',
+  solana: 'CUh3m9nzdH9aEfXg9pJLhtSFZf4yHVsbyHTQNPMHRKS',
+  titleRegistry: '0xF3631372e44c95118010635633Da711b0f823cB8',
+  identityRegistry: '0xd21d6fee415Cc4BECE233e339B33AFd6B67cF8d5',
+  attestationRegistry: '0xc3C7C2D78c02c203AfdBbaA234fa4078a776cDb7',
+  bridgeEndpoint: '0x9788b6c1c6A679717E91528b211066485c688201',
 };
 
 export const addresses = AddressesSchema.parse({

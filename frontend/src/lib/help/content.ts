@@ -228,8 +228,8 @@ const es: Record<HelpScreenId, ScreenHelp> = {
         body: "Si falla la consulta, reintentá luego. La cadena sigue siendo la fuente de verdad.",
       },
       {
-        title: "Red",
-        body: "Tabla de mensajes del puente: tipo, dirección, estado, quórum y hash. El relayer informa; la cadena manda. Los rechazos van en rojo.",
+        title: "Historial del lote",
+        body: "Operaciones del lote y mensajes del puente: tipo, dirección, estado, quórum y hash. El relayer informa; la cadena manda. Los rechazos van en rojo.",
       },
     ],
   },
@@ -246,8 +246,8 @@ const es: Record<HelpScreenId, ScreenHelp> = {
         body: "En Sepolia + Solana Devnet se lee de las dos cadenas. Si no cuadran, el paso 5 queda en rojo.",
       },
       {
-        title: "Red",
-        body: "Historial de mensajes del puente. Si el relayer no informa mensajes, se muestra evidencia histórica.",
+        title: "Historial del lote",
+        body: "Operaciones del lote en orden cronológico. Cada paso selecciona la fila relacionada. Si el relayer no informa mensajes, se muestra evidencia histórica.",
       },
       {
         title: "Laboratorio",
@@ -457,8 +457,8 @@ const en: Record<HelpScreenId, ScreenHelp> = {
         body: "If the query fails, retry later. The chain remains the source of truth.",
       },
       {
-        title: "Network",
-        body: "Bridge message table: type, direction, status, quorum, and hash. The relayer reports; the chain is truth. Rejections are red.",
+        title: "Lot history",
+        body: "Lot operations and bridge messages: type, direction, status, quorum, and hash. The relayer reports; the chain is truth. Rejections are red.",
       },
     ],
   },
@@ -475,8 +475,8 @@ const en: Record<HelpScreenId, ScreenHelp> = {
         body: "On Sepolia + Solana Devnet both chains are read. If supplies diverge, step 5 stays red.",
       },
       {
-        title: "Network",
-        body: "Bridge message history. Historical evidence is shown when the relayer reports no messages.",
+        title: "Lot history",
+        body: "Lot operations in chronological order. Each step selects the related row. Historical evidence is shown when the relayer reports no messages.",
       },
       {
         title: "Lab",

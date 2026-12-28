@@ -25,7 +25,15 @@ import {
 import { createHash } from "crypto";
 import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { resolve } from "path";
-import { getBytes, hexlify, keccak256, SigningKey, computeAddress } from "ethers";
+import { getBytes, hexlify, SigningKey, computeAddress } from "ethers";
+import {
+  USED_NONCE_SEED,
+  decode,
+  messageIdOfWire,
+  nonceSeed,
+  signingDigest,
+  signingPreimage,
+} from "../../shared/src/index";
 
 const ROOT = resolve(__dirname, "../..");
 const OUT = resolve(ROOT, "secrets/deploy/devnet-apply-p3.json");
@@ -46,32 +54,6 @@ function loadRelayerPk(n: number): Uint8Array {
     readFileSync(resolve(ROOT, `secrets/relayers/${n}.json`), "utf8"),
   ).private_key as string;
   return getBytes(hex);
-}
-
-function writeU64BE(buf: Uint8Array, o: number, v: bigint) {
-  new DataView(buf.buffer, buf.byteOffset, buf.byteLength).setBigUint64(o, v, false);
-}
-
-/** Reconstruct 121-byte signing preimage from wire (must match PacketCodec.signingDigest). */
-function signingPreimageFromWire(wire: Uint8Array): Uint8Array {
-  const DOMAIN = "LegalTitleBridge.Packet.v1";
-  const tag = getBytes(keccak256(Buffer.from(DOMAIN, "utf8")));
-  const mid = getBytes(keccak256(wire));
-  const view = new DataView(wire.buffer, wire.byteOffset, wire.byteLength);
-  const src = view.getBigUint64(1, false);
-  const dst = view.getBigUint64(9, false);
-  const emitter = wire.slice(17, 49);
-  const epoch = view.getBigUint64(49, false);
-  const version = wire[0]!;
-  const buf = new Uint8Array(121);
-  buf.set(tag, 0);
-  buf[32] = version;
-  writeU64BE(buf, 33, src);
-  writeU64BE(buf, 41, dst);
-  buf.set(emitter, 49);
-  writeU64BE(buf, 81, epoch);
-  buf.set(mid, 89);
-  return buf;
 }
 
 function asAnchorBytes(data: Uint8Array): Buffer {
@@ -224,9 +206,10 @@ async function main() {
 
   // --- apply_issue with 2 secp256k1 ixs ---
   const wire = getBytes(WIRE_HEX);
-  const messageId = getBytes(keccak256(wire));
-  const preimage = signingPreimageFromWire(wire);
-  const digest = getBytes(keccak256(preimage));
+  const packet = decode(wire);
+  const messageId = messageIdOfWire(wire);
+  const preimage = signingPreimage(packet);
+  const digest = signingDigest(packet);
   console.log("digest", hexlify(digest));
   console.log("messageId", hexlify(messageId));
 
@@ -263,6 +246,10 @@ async function main() {
       permanentDelegate,
       destination: dest,
       processed,
+      usedNonce: PublicKey.findProgramAddressSync(
+        [Buffer.from(USED_NONCE_SEED), Buffer.from(nonceSeed(packet.nonce))],
+        program.programId,
+      )[0],
       instructionsSysvar: SYSVAR_INSTRUCTIONS_PUBKEY,
       tokenProgram: TOKEN_2022_PROGRAM_ID,
       systemProgram: SystemProgram.programId,

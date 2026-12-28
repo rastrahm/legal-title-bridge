@@ -70,12 +70,16 @@ contract BridgeEndpointHandler is Test {
             mstore(add(p, 200), travel)
         }
 
+        // Bounded by the invariant call count.
+        // forge-lint: disable-next-line(unsafe-typecast)
+        uint64 nonce = uint64(calls);
         Packet memory packet = Packet({
             version: PacketCodec.PACKET_VERSION,
             srcChain: REMOTE,
             dstChain: LOCAL,
             emitter: REMOTE_EMITTER,
             epoch: ENDPOINT.epoch(),
+            nonce: nonce,
             msgType: MsgType.TRANSFER_REQUEST,
             payload: payload
         });

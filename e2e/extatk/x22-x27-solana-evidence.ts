@@ -50,7 +50,7 @@ export const SOLANA_EVIDENCE: Record<string, {
       'simultaneously, which is impossible without controlling the runtime.',
     sourceFile:
       'solana/programs/title_mirror/src/quorum.rs::require_instructions_sysvar (lines 29-35) ' +
-      'solana/programs/title_mirror/src/instructions/apply_decision.rs line 102',
+      'solana/programs/title_mirror/src/instructions/apply_decision.rs instructions_sysvar',
     cargoTestRef:
       'solana/programs/title_mirror/src/quorum.rs::tests::r3_real_rejects_fake_sysvar_key ' +
       'solana/programs/title_mirror/src/quorum.rs::tests::instructions_sysvar_id_is_constant',

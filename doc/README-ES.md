@@ -28,4 +28,4 @@
 
 Capturas: `front-screenshots/`, `qa-screenshots/`. Portfolio: [`../portfolio/`](../portfolio/).
 
-**Sincronización:** 2026-11-23 · v1 lab cerrada · `make check` verde.
+**Sincronización:** 2026-12-28 · protocolo v2 en Sepolia + Solana Devnet · I2 2000 / 2000. Laboratorio: sin mainnet ni activo legal real.

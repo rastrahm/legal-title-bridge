@@ -292,11 +292,12 @@ contract BridgeEndpointTest is BridgePacketHelpers {
     function test_UnsupportedMsgType_Codec() public view {
         // forge / codec rejects invalid msgType at encode; R1 path uses UnsupportedMsgType on dispatch
         Packet memory bad = Packet({
-            version: 1,
+            version: PacketCodec.PACKET_VERSION,
             srcChain: REMOTE,
             dstChain: LOCAL,
             emitter: remoteEmitter,
             epoch: 1,
+            nonce: 1,
             msgType: MsgType.TRANSFER_REQUEST,
             payload: _transferPayload(keccak256("x"), 1)
         });

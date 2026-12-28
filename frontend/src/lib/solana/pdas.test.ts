@@ -13,7 +13,7 @@ import {
 
 const PROGRAM = new PublicKey(addresses["sepolia-devnet"].solana);
 const EXPECTED_CONFIG = new PublicKey(
-  "A9j9D6XGUC94SLcpGhK8AyCJReyVu6oGKdD1QRdDm4KU",
+  "7pVEakWWhegtkVgnodgq7fpW2n16qcm4K4dHxKrYy6vz",
 );
 
 describe("title_mirror PDAs", () => {
@@ -24,7 +24,7 @@ describe("title_mirror PDAs", () => {
   it("derives asset / escrow / authority PDAs", () => {
     const assetId = new Uint8Array(32).fill(0xaa);
     const transferId = new Uint8Array(32).fill(0xbb);
-    const mint = new PublicKey("6HDbgKmdmoBhLjfVNciZiV4tVYDqyTL3LK9Ei6qtQZMU");
+    const mint = new PublicKey("J3xdv4fhUvfXasBdnWHTZCGLTgk3RBKNPMQxYkktruFz");
     expect(assetPda(assetId, PROGRAM).toBase58().length).toBeGreaterThan(30);
     expect(escrowPda(transferId, PROGRAM).toBase58().length).toBeGreaterThan(30);
     expect(
