@@ -18,14 +18,25 @@ describe("VerificadorClient", () => {
     expect(screen.getByTestId("id-holder")).toHaveValue(HOLDER);
   });
 
-  it("keeps demo default when holder query is invalid", () => {
+  it("keeps the published verified holder when holder query is invalid", () => {
     render(
       <Providers>
         <VerificadorClient initialHolder="not-a-bytes32" />
       </Providers>,
     );
     expect(screen.getByTestId("id-holder")).toHaveValue(
-      "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "0x9ab4d66101876187d52895f554192be94efe94bd151ef02b71bed55a8bb81fd6",
+    );
+  });
+
+  it("opens with the published verified holder when holder query is absent", () => {
+    render(
+      <Providers>
+        <VerificadorClient />
+      </Providers>,
+    );
+    expect(screen.getByTestId("id-holder")).toHaveValue(
+      "0x9ab4d66101876187d52895f554192be94efe94bd151ef02b71bed55a8bb81fd6",
     );
   });
 

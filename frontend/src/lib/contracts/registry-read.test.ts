@@ -1,3 +1,4 @@
+import { Interface } from "ethers";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const assetState = vi.fn();
@@ -6,6 +7,8 @@ const isVerified = vi.fn();
 const getBlockNumber = vi.fn();
 const getLogs = vi.fn();
 const balanceOf = vi.fn();
+const circulating = vi.fn(async () => 1000n);
+const totalIssued = vi.fn(async () => 1000n);
 
 vi.mock("@/lib/eth-rpc", () => ({
   getReadOnlyEthProvider: vi.fn(() => ({
@@ -20,8 +23,8 @@ vi.mock("ethers", async (importOriginal) => {
     assetState = assetState;
     isCertified = isCertified;
     isVerified = isVerified;
-    totalIssued = vi.fn(async () => 1000n);
-    circulating = vi.fn(async () => 1000n);
+    totalIssued = totalIssued;
+    circulating = circulating;
     balanceOf = balanceOf;
     entryCount = vi.fn(async () => 0n);
     verifyLedger = vi.fn(async () => true);
@@ -38,6 +41,7 @@ import { addresses } from "@/vendor/shared";
 
 import {
   LOG_LOOKBACK_BLOCKS,
+  TITLE_REGISTRY_V2_DEPLOY_BLOCK,
   listCreatedAssetIds,
   readIssuePreflight,
   readOnChainAssetDetail,
@@ -48,8 +52,52 @@ const ATTEST = addresses["sepolia-devnet"].attestationRegistry;
 const IDENTITY = addresses["sepolia-devnet"].identityRegistry;
 const ASSET =
   "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab";
+const LAB_ASSET =
+  "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const HOLDER =
   "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+const SELLER =
+  "0x9ab4d66101876187d52895f554192be94efe94bd151ef02b71bed55a8bb81fd6";
+const BUYER =
+  "0xef3a9b41ba931e94a9d0c499e7c4d9aa541351dc134f85130ce8e216401ca9bb";
+const ZERO =
+  "0x0000000000000000000000000000000000000000000000000000000000000000";
+
+const titleEvents = new Interface([
+  "event Issued(bytes32 indexed assetId, bytes32 indexed to, uint256 amount, bytes32 entryHash)",
+  "event TransferRequestRegistered(bytes32 indexed transferId, bytes32 indexed assetId, bytes32 seller, bytes32 buyer, uint256 amount, uint64 deadline)",
+]);
+
+function issuedLog(assetId: string, to: string, amount: bigint) {
+  const encoded = titleEvents.encodeEventLog("Issued", [
+    assetId,
+    to,
+    amount,
+    ZERO,
+  ]);
+  return { topics: encoded.topics, data: encoded.data };
+}
+
+function transferLog(
+  assetId: string,
+  seller: string,
+  buyer: string,
+  amount: bigint,
+) {
+  const encoded = titleEvents.encodeEventLog("TransferRequestRegistered", [
+    ZERO,
+    assetId,
+    seller,
+    buyer,
+    amount,
+    1n,
+  ]);
+  return { topics: encoded.topics, data: encoded.data };
+}
+
+function topic0(filter: { topics?: Array<string | null> }): string {
+  return String(filter.topics?.[0] ?? "").toLowerCase();
+}
 
 describe("readIssuePreflight", () => {
   beforeEach(() => {
@@ -113,18 +161,31 @@ describe("listCreatedAssetIds", () => {
     expect(ids).toContain(ASSET.toLowerCase());
   });
 
-  it("keeps the public-RPC lookback inside the unpruned window", () => {
+  it("keeps the local lookback inside the unpruned window", () => {
     expect(LOG_LOOKBACK_BLOCKS).toBeLessThanOrEqual(10_000);
   });
 
+  it("starts Sepolia scans at the TitleRegistry v2 deploy block", async () => {
+    getBlockNumber.mockResolvedValue(TITLE_REGISTRY_V2_DEPLOY_BLOCK + 2_500);
+    getLogs.mockResolvedValue([]);
+    await listCreatedAssetIds(TITLE);
+    expect(getLogs.mock.calls.length).toBeGreaterThan(0);
+    expect(Number(getLogs.mock.calls[0][0].fromBlock)).toBe(
+      TITLE_REGISTRY_V2_DEPLOY_BLOCK,
+    );
+  });
+
   it("chunks getLogs so a pruned wide window is not requested", async () => {
-    getBlockNumber.mockResolvedValue(20_000);
+    getBlockNumber.mockResolvedValue(TITLE_REGISTRY_V2_DEPLOY_BLOCK + 5_000);
     getLogs.mockResolvedValue([]);
     await listCreatedAssetIds(TITLE);
     expect(getLogs.mock.calls.length).toBeGreaterThan(1);
     for (const [filter] of getLogs.mock.calls) {
       const span = Number(filter.toBlock) - Number(filter.fromBlock);
       expect(span).toBeLessThanOrEqual(2_000);
+      expect(Number(filter.fromBlock)).toBeGreaterThanOrEqual(
+        TITLE_REGISTRY_V2_DEPLOY_BLOCK,
+      );
     }
   });
 });
@@ -136,6 +197,10 @@ describe("readOnChainAssetDetail", () => {
     getBlockNumber.mockReset();
     getLogs.mockReset();
     balanceOf.mockReset();
+    circulating.mockReset();
+    totalIssued.mockReset();
+    circulating.mockResolvedValue(1000n);
+    totalIssued.mockResolvedValue(1000n);
   });
 
   it("returns null for Unknown state", async () => {
@@ -163,26 +228,98 @@ describe("readOnChainAssetDetail", () => {
     });
   });
 
-  it("falls back to TitleRegistry.balanceOf when Issued logs are pruned", async () => {
+  it("reads balanceOf after Issued 2000 and a later sale of 5", async () => {
     assetState.mockResolvedValue(1);
     isCertified.mockResolvedValue(true);
-    getBlockNumber.mockResolvedValue(100);
-    getLogs.mockRejectedValue(new Error("pruned history unavailable"));
-    balanceOf.mockImplementation(async (_asset: string, holder: string) =>
-      holder.toLowerCase().includes("bbbb") ? 5000n : 0n,
-    );
-    const detail = await readOnChainAssetDetail(
-      TITLE,
-      ATTEST,
-      "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      50,
-    );
+    totalIssued.mockResolvedValue(2000n);
+    circulating.mockResolvedValue(2000n);
+    getBlockNumber.mockResolvedValue(TITLE_REGISTRY_V2_DEPLOY_BLOCK + 900);
+    const issuedTopic = titleEvents.getEvent("Issued")!.topicHash.toLowerCase();
+    const transferTopic = titleEvents
+      .getEvent("TransferRequestRegistered")!
+      .topicHash.toLowerCase();
+    getLogs.mockImplementation(async (filter: { topics?: Array<string | null> }) => {
+      if (topic0(filter) === issuedTopic) {
+        return [issuedLog(LAB_ASSET, SELLER, 2000n)];
+      }
+      if (topic0(filter) === transferTopic) {
+        return [transferLog(LAB_ASSET, SELLER, BUYER, 5n)];
+      }
+      return [];
+    });
+    balanceOf.mockImplementation(async (_asset: string, holder: string) => {
+      const id = holder.toLowerCase();
+      if (id === SELLER) return 1995n;
+      if (id === BUYER) return 5n;
+      return 0n;
+    });
+
+    const detail = await readOnChainAssetDetail(TITLE, ATTEST, LAB_ASSET);
     expect(detail?.holders).toEqual([
-      {
-        address:
-          "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        amount: "5000",
-      },
+      { address: SELLER, amount: "1995" },
+      { address: BUYER, amount: "5" },
     ]);
+    const sum = (detail?.holders ?? []).reduce(
+      (acc, row) => acc + BigInt(row.amount),
+      0n,
+    );
+    expect(sum.toString()).toBe(detail?.circulating);
+  });
+
+  it("omits a candidate holder whose balanceOf is zero", async () => {
+    assetState.mockResolvedValue(1);
+    isCertified.mockResolvedValue(true);
+    totalIssued.mockResolvedValue(2000n);
+    circulating.mockResolvedValue(2000n);
+    getBlockNumber.mockResolvedValue(TITLE_REGISTRY_V2_DEPLOY_BLOCK + 900);
+    const issuedTopic = titleEvents.getEvent("Issued")!.topicHash.toLowerCase();
+    const transferTopic = titleEvents
+      .getEvent("TransferRequestRegistered")!
+      .topicHash.toLowerCase();
+    getLogs.mockImplementation(async (filter: { topics?: Array<string | null> }) => {
+      if (topic0(filter) === issuedTopic) {
+        return [
+          issuedLog(LAB_ASSET, SELLER, 2000n),
+          issuedLog(LAB_ASSET, HOLDER, 0n),
+        ];
+      }
+      if (topic0(filter) === transferTopic) {
+        return [transferLog(LAB_ASSET, SELLER, BUYER, 5n)];
+      }
+      return [];
+    });
+    balanceOf.mockImplementation(async (_asset: string, holder: string) => {
+      const id = holder.toLowerCase();
+      if (id === SELLER) return 1995n;
+      if (id === BUYER) return 5n;
+      return 0n;
+    });
+
+    const detail = await readOnChainAssetDetail(TITLE, ATTEST, LAB_ASSET);
+    expect(detail?.holders.map((row) => row.address)).toEqual([SELLER, BUYER]);
+    expect(detail?.holders.some((row) => row.address === HOLDER)).toBe(false);
+  });
+
+  it("falls back to published lab holders and balanceOf when logs fail", async () => {
+    assetState.mockResolvedValue(1);
+    isCertified.mockResolvedValue(true);
+    totalIssued.mockResolvedValue(2000n);
+    circulating.mockResolvedValue(2000n);
+    getBlockNumber.mockResolvedValue(TITLE_REGISTRY_V2_DEPLOY_BLOCK + 900);
+    getLogs.mockRejectedValue(new Error("pruned history unavailable"));
+    balanceOf.mockImplementation(async (_asset: string, holder: string) => {
+      const id = holder.toLowerCase();
+      if (id === SELLER) return 1995n;
+      if (id === BUYER) return 5n;
+      return 0n;
+    });
+    const detail = await readOnChainAssetDetail(TITLE, ATTEST, LAB_ASSET, 50);
+    expect(detail?.holders).toEqual([
+      { address: SELLER, amount: "1995" },
+      { address: BUYER, amount: "5" },
+    ]);
+    expect(
+      detail?.holders.some((row) => row.address.includes("bbbb")),
+    ).toBe(false);
   });
 });

@@ -32,6 +32,9 @@ describe("OperadorClient", () => {
     expect(screen.getByTestId("op-need-wallet")).toHaveTextContent(/MetaMask/i);
     expect(screen.queryByTestId("btn-strip-roles")).not.toBeInTheDocument();
     expect(screen.getByTestId("lab-role-notice")).toBeInTheDocument();
+    expect(screen.getByTestId("form-to")).toHaveValue(
+      "0x9ab4d66101876187d52895f554192be94efe94bd151ef02b71bed55a8bb81fd6",
+    );
   });
 
   it("translates decide, transferId, and the issue footer when locale is EN", async () => {

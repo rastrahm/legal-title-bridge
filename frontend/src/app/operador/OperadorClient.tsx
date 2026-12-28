@@ -25,14 +25,16 @@ import {
   sendPreparedTx,
   simulateFromWallet,
 } from "@/lib/contracts/registry";
-import { readIssuePreflight } from "@/lib/contracts/registry-read";
+import {
+  PUBLISHED_LOT_SELLER,
+  readIssuePreflight,
+} from "@/lib/contracts/registry-read";
 import {
   decodeTransactionRequest,
   encodeCreateAssetCall,
   encodeDecideCall,
   encodeIssueCall,
   encodePauseCall,
-  LAB_E2E_TO_HOLDER,
   prepareLabIssueTx,
 } from "@/lib/tx/decode";
 import { simulateTransaction } from "@/lib/tx/simulate";
@@ -71,7 +73,7 @@ export function OperadorClient({
   const canSignEth = guard.canSignEth && Boolean(ethAddress);
 
   const [formAmount, setFormAmount] = useState("1000");
-  const [formTo, setFormTo] = useState(LAB_E2E_TO_HOLDER);
+  const [formTo, setFormTo] = useState(PUBLISHED_LOT_SELLER);
   const [formAssetId, setFormAssetId] = useState(
     "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   );

@@ -23,7 +23,7 @@ Rutas del demo publicado:
 | BOOT → **SOLV** | ✅ Cerradas |
 | D1–D14 | ✅ Cerradas |
 | Protocolo v2 en Sepolia + Solana Devnet | ✅ I2 **2000 / 2000** |
-| Demo publicada | Todavía sirve el despliegue anterior hasta una publicación nueva |
+| Demo publicada | Sirve el protocolo v2 en Sepolia y Solana Devnet, solo laboratorio |
 
 Laboratorio: Sepolia + Solana Devnet, sin mainnet ni activo legal real.
 

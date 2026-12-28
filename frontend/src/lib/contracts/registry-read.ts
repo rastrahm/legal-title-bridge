@@ -32,6 +32,7 @@ const TITLE_READ_ABI = [
   "function verifyLedger(bytes32 assetId) view returns (bool)",
   "event AssetCreated(bytes32 indexed assetId, uint8 state)",
   "event Issued(bytes32 indexed assetId, bytes32 indexed to, uint256 amount, bytes32 entryHash)",
+  "event TransferRequestRegistered(bytes32 indexed transferId, bytes32 indexed assetId, bytes32 seller, bytes32 buyer, uint256 amount, uint64 deadline)",
 ] as const;
 
 const ATTEST_READ_ABI = [
@@ -44,15 +45,35 @@ const IDENTITY_READ_ABI = [
 
 const titleIface = new Interface(TITLE_READ_ABI);
 
-/** Public RPC eth_getLogs window. publicnode prunes beyond ~10k blocks. */
+/** Public RPC eth_getLogs window used only below the Sepolia v2 deploy height. */
 export const LOG_LOOKBACK_BLOCKS = 8_000;
 
 /** Inclusive eth_getLogs chunk. Keep well under pruned-history limits. */
 export const LOG_CHUNK_BLOCKS = 2_000;
 
-/** Lab TitleRegistry holder ids (bytes32) probed when Issued logs are missing. */
+/**
+ * TitleRegistry v2 deployment block on Sepolia
+ * (tx 0xf556d3e74bbeba5ddbcc70f9a9eef1d2598d2abb7882dfa8c8840298bf751502).
+ * Beside shared/deployments/sepolia-devnet.json so explorer logs cover Issued
+ * and TransferRequestRegistered after the 8_000-block lookback expires.
+ */
+export const TITLE_REGISTRY_V2_DEPLOY_BLOCK = 12_430_073;
+
+/** Published lab lot seller (Phantom BQuihf…). Verified on IdentityRegistry v2. */
+export const PUBLISHED_LOT_SELLER =
+  "0x9ab4d66101876187d52895f554192be94efe94bd151ef02b71bed55a8bb81fd6";
+
+/** Published lab lot buyer (Phantom H6rGkk…). Verified on IdentityRegistry v2. */
+export const PUBLISHED_LOT_BUYER =
+  "0xef3a9b41ba931e94a9d0c499e7c4d9aa541351dc134f85130ce8e216401ca9bb";
+
+/**
+ * Fallback TitleRegistry holder ids when log reads fail.
+ * Published lab holders of lot 0xaaa…; balances still come from balanceOf.
+ */
 export const LAB_TITLE_HOLDERS = [
-  "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  PUBLISHED_LOT_SELLER,
+  PUBLISHED_LOT_BUYER,
 ] as const;
 
 export interface OnChainAssetSummary {
@@ -173,7 +194,7 @@ export async function listCreatedAssetIds(
 ): Promise<string[]> {
   const provider = getReadOnlyEthProvider();
   const latest = await provider.getBlockNumber();
-  const fromBlock = Math.max(0, latest - lookback);
+  const fromBlock = logScanFromBlock(latest, lookback);
   const topic = titleIface.getEvent("AssetCreated")!.topicHash;
   const logs = await getLogsChunked(provider, {
     address: titleAddress,
@@ -208,7 +229,7 @@ export async function readAssetCirculating(
 }
 
 /**
- * Load explorer detail for one asset (state, cert, ledger, holders from Issued).
+ * Load explorer detail for one asset (state, cert, ledger, holders from balanceOf).
  */
 export async function readOnChainAssetDetail(
   titleAddress: string,
@@ -252,7 +273,7 @@ export async function readOnChainAssetDetail(
     prev = entryHash;
   }
 
-  const holders = await readHoldersFromIssued(
+  const holders = await readHoldersFromChain(
     provider,
     titles,
     titleAddress,
@@ -270,6 +291,21 @@ export async function readOnChainAssetDetail(
     entries,
     holders,
   };
+}
+
+/**
+ * First block scanned for TitleRegistry logs.
+ * Sepolia heights pin the v2 deploy block; local/test heights keep lookback.
+ */
+function logScanFromBlock(latest: number, lookback: number): number {
+  if (latest >= TITLE_REGISTRY_V2_DEPLOY_BLOCK) {
+    return TITLE_REGISTRY_V2_DEPLOY_BLOCK;
+  }
+  return Math.max(0, latest - lookback);
+}
+
+function assetTopicOf(assetId: string): string {
+  return "0x" + assetId.replace(/^0x/i, "").toLowerCase().padStart(64, "0");
 }
 
 async function getLogsChunked(
@@ -302,18 +338,60 @@ async function getLogsChunked(
 async function readHoldersFromBalanceOf(
   titles: Contract,
   assetId: string,
+  candidates: Iterable<string>,
 ): Promise<Array<{ address: string; amount: string }>> {
   const holders: Array<{ address: string; amount: string }> = [];
-  for (const holder of LAB_TITLE_HOLDERS) {
+  const seen = new Set<string>();
+  for (const raw of candidates) {
+    const holder = raw.toLowerCase();
+    if (seen.has(holder)) continue;
+    seen.add(holder);
     const amount = (await titles.balanceOf(assetId, holder)) as bigint;
     if (amount > 0n) {
-      holders.push({ address: holder.toLowerCase(), amount: amount.toString() });
+      holders.push({ address: holder, amount: amount.toString() });
     }
   }
   return holders;
 }
 
-async function readHoldersFromIssued(
+function collectHolderCandidates(
+  issuedLogs: Log[],
+  transferLogs: Log[],
+): string[] {
+  const candidates: string[] = [];
+  const seen = new Set<string>();
+  const add = (value: unknown) => {
+    const id = String(value).toLowerCase();
+    if (!id || seen.has(id)) return;
+    seen.add(id);
+    candidates.push(id);
+  };
+
+  for (const log of issuedLogs) {
+    const parsed = titleIface.parseLog({
+      topics: log.topics as string[],
+      data: log.data,
+    });
+    if (!parsed) continue;
+    add(parsed.args.to);
+  }
+  for (const log of transferLogs) {
+    const parsed = titleIface.parseLog({
+      topics: log.topics as string[],
+      data: log.data,
+    });
+    if (!parsed) continue;
+    add(parsed.args.seller);
+    add(parsed.args.buyer);
+  }
+  return candidates;
+}
+
+/**
+ * Discover holders from Issued.to and TransferRequestRegistered seller/buyer,
+ * then read TitleRegistry.balanceOf. Logs are not treated as balances.
+ */
+async function readHoldersFromChain(
   provider: ReturnType<typeof getReadOnlyEthProvider>,
   titles: Contract,
   titleAddress: string,
@@ -321,37 +399,33 @@ async function readHoldersFromIssued(
   lookback: number,
 ): Promise<Array<{ address: string; amount: string }>> {
   const latest = await provider.getBlockNumber();
-  const fromBlock = Math.max(0, latest - lookback);
+  const fromBlock = logScanFromBlock(latest, lookback);
   const issuedTopic = titleIface.getEvent("Issued")!.topicHash;
-  const assetTopic = "0x" + assetId.replace(/^0x/i, "").toLowerCase().padStart(64, "0");
-  let logs: Log[] = [];
+  const transferTopic = titleIface.getEvent("TransferRequestRegistered")!.topicHash;
+  const assetTopic = assetTopicOf(assetId);
+  let issuedLogs: Log[] = [];
+  let transferLogs: Log[] = [];
   try {
-    logs = await getLogsChunked(provider, {
+    issuedLogs = await getLogsChunked(provider, {
       address: titleAddress,
       fromBlock,
       toBlock: latest,
       topics: [issuedTopic, assetTopic],
     });
+    // TransferRequestRegistered indexes assetId as topic 2 (topic 1 is transferId).
+    transferLogs = await getLogsChunked(provider, {
+      address: titleAddress,
+      fromBlock,
+      toBlock: latest,
+      topics: [transferTopic, null, assetTopic],
+    });
   } catch {
-    return readHoldersFromBalanceOf(titles, assetId);
+    return readHoldersFromBalanceOf(titles, assetId, LAB_TITLE_HOLDERS);
   }
 
-  const totals = new Map<string, bigint>();
-  for (const log of logs) {
-    const parsed = titleIface.parseLog({
-      topics: log.topics as string[],
-      data: log.data,
-    });
-    if (!parsed) continue;
-    const to = String(parsed.args.to).toLowerCase();
-    const amount = BigInt(parsed.args.amount);
-    totals.set(to, (totals.get(to) ?? 0n) + amount);
+  const candidates = collectHolderCandidates(issuedLogs, transferLogs);
+  if (candidates.length === 0) {
+    return readHoldersFromBalanceOf(titles, assetId, LAB_TITLE_HOLDERS);
   }
-  if (totals.size === 0) {
-    return readHoldersFromBalanceOf(titles, assetId);
-  }
-  return [...totals.entries()].map(([address, amount]) => ({
-    address,
-    amount: amount.toString(),
-  }));
+  return readHoldersFromBalanceOf(titles, assetId, candidates);
 }

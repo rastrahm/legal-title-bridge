@@ -12,15 +12,20 @@ vi.mock("@/lib/contracts/registry-read", () => ({
       "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     state: "Active",
     certified: true,
-    totalIssued: "5000",
-    circulating: "5000",
+    totalIssued: "2000",
+    circulating: "2000",
     ledgerOk: true,
     entries: [],
     holders: [
       {
         address:
-          "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-        amount: "5000",
+          "0x9ab4d66101876187d52895f554192be94efe94bd151ef02b71bed55a8bb81fd6",
+        amount: "1995",
+      },
+      {
+        address:
+          "0xef3a9b41ba931e94a9d0c499e7c4d9aa541351dc134f85130ce8e216401ca9bb",
+        amount: "5",
       },
     ],
   })),
@@ -32,7 +37,7 @@ import { DEMO_ASSET_ID } from "@/lib/demo/store";
 import { AssetDetailClient } from "./AssetDetailClient";
 
 describe("AssetDetailClient", () => {
-  it("shows chain holders and live certification, not demo filler", async () => {
+  it("shows post-sale holders 1995 and 5 after Issued 2000", async () => {
     render(
       <Providers>
         <AssetDetailClient assetId={DEMO_ASSET_ID} />
@@ -40,9 +45,11 @@ describe("AssetDetailClient", () => {
     );
 
     expect(await screen.findByTestId("asset-onchain-state")).toHaveTextContent(
-      "On-chain: Activo · certificado · circulante 5000",
+      "On-chain: Activo · certificado · circulante 2000",
     );
-    expect(screen.getByText(/0xbbbb/i)).toHaveTextContent("5000");
+    expect(screen.getByText(/0x9ab4/i)).toHaveTextContent("1995");
+    expect(screen.getByText(/0xef3a/i)).toHaveTextContent("5");
+    expect(screen.queryByText(/0xbbbb/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/0x1111/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/example\.com/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/registry — vencida/i)).not.toBeInTheDocument();
@@ -65,7 +72,7 @@ describe("AssetDetailClient", () => {
       /certified/i,
     );
     expect(screen.getByTestId("asset-onchain-state")).toHaveTextContent(
-      "On-chain: Active · certified · circulating 5000",
+      "On-chain: Active · certified · circulating 2000",
     );
     expect(screen.getByRole("heading", { name: /Holders/i })).toBeInTheDocument();
     expect(

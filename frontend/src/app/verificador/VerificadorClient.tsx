@@ -20,9 +20,12 @@ import { canSignAttestation, canSignIdentity } from "@/lib/roles";
 import { t } from "@/lib/i18n";
 import { localizeRuntimeMessage } from "@/lib/runtime-messages";
 
-/** Lab fixture holder (issue recipient / E2E). Not a Phantom-derived buyer id. */
+/** Unverified lab fixture still used by Playwright W4 and the 0xbbb warning. */
 const LAB_HOLDER =
   "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+/** Published verified seller of lab lot 0xaaa…. */
+const DEFAULT_HOLDER =
+  "0x9ab4d66101876187d52895f554192be94efe94bd151ef02b71bed55a8bb81fd6";
 const DEFAULT_ASSET =
   "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 
@@ -54,7 +57,7 @@ export function VerificadorClient({
   const [holder, setHolder] = useState(() =>
     initialHolder && isHolderBytes32(initialHolder)
       ? initialHolder
-      : LAB_HOLDER,
+      : DEFAULT_HOLDER,
   );
   const usingLabHolder = holder.toLowerCase() === LAB_HOLDER;
   const [country, setCountry] = useState("724");

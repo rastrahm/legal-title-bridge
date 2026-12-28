@@ -27,7 +27,7 @@ Cada paso muestra el hash. Quien tenga wallets entra al lab. El aviso de laborat
 
 ## Estado actual — 2026-12-28
 
-La demo publicada en [demo.rastrahm.site](https://demo.rastrahm.site) todavía sirve el despliegue anterior hasta una publicación nueva. El estado vivo de laboratorio es el protocolo v2.
+La demo publicada en [demo.rastrahm.site](https://demo.rastrahm.site) sirve el protocolo v2 en Sepolia y Solana Devnet, solo laboratorio.
 
 | Pieza | Estado |
 |-------|--------|

@@ -4,6 +4,7 @@
     "identityRegistry": "0xd21d6fee415Cc4BECE233e339B33AFd6B67cF8d5",
     "attestationRegistry": "0xc3C7C2D78c02c203AfdBbaA234fa4078a776cDb7",
     "titleRegistry": "0xF3631372e44c95118010635633Da711b0f823cB8",
+    "titleRegistryDeployBlock": 12430073,
     "bridgeEndpoint": "0x9788b6c1c6A679717E91528b211066485c688201"
   },
   "solana": {
